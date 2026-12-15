@@ -2,839 +2,1736 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>88,9 Pindaí FM — Aqui você é tudo de bom!</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rádio Pindaí FM — Pindaí • Bahia • Ao Vivo</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brandRed: '#e11d2e',
+            brandRedDark: '#b91422',
+            brandGold: '#ffc531',
+            brandCream: '#f6f2e9',
+            brandDark: '#09090b',
+            brandCard: '#141417'
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    :root {
-      --safe-area-inset-top: env(safe-area-inset-top, 0px);
-    }
-    body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background: #0a0a0c;
-      color: #ffffff;
-      margin: 0;
-    }
-    .display {
-      font-family: 'Barlow Condensed', sans-serif;
-      letter-spacing: 0.01em;
-    }
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-    @keyframes eq {
-      0%, 100% { height: 14px; }
-      50% { height: 44px; }
+    html { scroll-behavior: smooth; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes eqBounce {
+      0%, 100% { height: 22%; }
+      50% { height: 100%; }
     }
     .eq-bar {
-      animation: eq .7s ease-in-out infinite;
-    }
-    @keyframes ticker {
-      from { transform: translateX(0); }
-      to { transform: translateX(-50%); }
-    }
-    .ticker {
-      animation: ticker 22s linear infinite;
-    }
-    .field {
-      width: 100%;
-      border: 1px solid #d9d0c3;
-      background: #fff;
-      color: #111;
-      padding: 12px 14px;
-      border-radius: 12px;
-      outline: none;
-    }
-    .field:focus {
-      border-color: #e11d2e;
-      box-shadow: 0 0 0 3px #fee2e2;
-    }
-    .btn-red {
-      background: #e11d2e;
-      color: #fff;
-      padding: 11px 18px;
-      border-radius: 999px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .btn-red:disabled {
-      opacity: .55;
-    }
-    .btn-ghost {
-      border: 1px solid #d9d0c3;
-      color: #111;
-      padding: 11px 16px;
-      border-radius: 999px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .icon-btn {
-      border: 1px solid #e8e1d8;
-      padding: 8px;
-      border-radius: 10px;
-      background: #fff;
-      color: #111;
-      cursor: pointer;
+      animation: eqBounce 0.9s ease-in-out infinite;
     }
   </style>
 </head>
-<body>
-  <div id="root"></div>
+<body class="bg-brandDark text-white antialiased selection:bg-brandRed selection:text-white">
 
-  <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
-  <script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
-  <script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
-
-  <script type="text/babel">
-    const { useState, useEffect, useRef, useMemo, forwardRef, createElement } = React;
-
-    const ADMIN_PASSWORD = "Pindai2026";
-    const ADMIN_AUTH_KEY = "pindai_fm_admin_auth_v1";
-    const STORAGE_PREFIX = "pindai_fm_local_";
-
-    const toKebab = (e) => e.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
-    const cx = (...e) => e.filter((t, n, r) => Boolean(t) && t.trim() !== "" && r.indexOf(t) === n).join(" ").trim();
-
-    const baseSvgProps = {
-      xmlns: "http://www.w3.org/2000/svg",
-      width: 24,
-      height: 24,
-      viewBox: "0 0 24 24",
-      fill: "none",
-      stroke: "currentColor",
-      strokeWidth: 2,
-      strokeLinecap: "round",
-      strokeLinejoin: "round"
-    };
-
-    const BaseIcon = forwardRef(({ color = "currentColor", size = 24, strokeWidth = 2, absoluteStrokeWidth, className = "", children, iconNode = [], ...rest }, ref) =>
-      createElement("svg", {
-        ref,
-        ...baseSvgProps,
-        width: size,
-        height: size,
-        stroke: color,
-        strokeWidth: absoluteStrokeWidth ? Number(strokeWidth) * 24 / Number(size) : strokeWidth,
-        className: cx("lucide", className),
-        ...rest
-      }, [...iconNode.map(([tag, attrs]) => createElement(tag, attrs)), ...(Array.isArray(children) ? children : [children])])
-    );
-
-    const makeIcon = (name, iconNode) => {
-      const Comp = forwardRef(({ className = "", ...props }, ref) =>
-        createElement(BaseIcon, { ref, iconNode, className: cx(`lucide-${toKebab(name)}`, className), ...props })
-      );
-      Comp.displayName = name;
-      return Comp;
-    };
-
-    const CalendarDays = makeIcon("CalendarDays", [["path", { d: "M8 2v4", key: "1cmpym" }], ["path", { d: "M16 2v4", key: "4m81vk" }], ["rect", { width: "18", height: "18", x: "3", y: "4", rx: "2", key: "1hopcy" }], ["path", { d: "M3 10h18", key: "8toen8" }], ["path", { d: "M8 14h.01", key: "6423bh" }], ["path", { d: "M12 14h.01", key: "1etili" }], ["path", { d: "M16 14h.01", key: "1gbofw" }], ["path", { d: "M8 18h.01", key: "lrp35t" }], ["path", { d: "M12 18h.01", key: "mhygvu" }], ["path", { d: "M16 18h.01", key: "kzsmim" }]]);
-    const ChevronLeft = makeIcon("ChevronLeft", [["path", { d: "m15 18-6-6 6-6", key: "1wnfg3" }]]);
-    const ChevronRight = makeIcon("ChevronRight", [["path", { d: "m9 18 6-6-6-6", key: "mthhwq" }]]);
-    const Clock3 = makeIcon("Clock3", [["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }], ["polyline", { points: "12 6 12 12 16.5 12", key: "1aq6pp" }]]);
-    const ExternalLink = makeIcon("ExternalLink", [["path", { d: "M15 3h6v6", key: "1q9fwt" }], ["path", { d: "M10 14 21 3", key: "gplh6r" }], ["path", { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6", key: "a6xqqp" }]]);
-    const Facebook = makeIcon("Facebook", [["path", { d: "M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z", key: "1jg4f8" }]]);
-    const Globe = makeIcon("Globe", [["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }], ["path", { d: "M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20", key: "13o1zl" }], ["path", { d: "M2 12h20", key: "9i4pu4" }]]);
-    const Headphones = makeIcon("Headphones", [["path", { d: "M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3", key: "1xhozi" }]]);
-    const Heart = makeIcon("Heart", [["path", { d: "M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z", key: "c3ymky" }]]);
-    const Instagram = makeIcon("Instagram", [["rect", { width: "20", height: "20", x: "2", y: "2", rx: "5", ry: "5", key: "2e1cvw" }], ["path", { d: "M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z", key: "9exkf1" }], ["line", { x1: "17.5", x2: "17.51", y1: "6.5", y2: "6.5", key: "r4j83e" }]]);
-    const ListMusic = makeIcon("ListMusic", [["path", { d: "M21 15V6", key: "h1cx4g" }], ["path", { d: "M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z", key: "8saifv" }], ["path", { d: "M12 12H3", key: "18klou" }], ["path", { d: "M16 6H3", key: "1wxfjs" }], ["path", { d: "M12 18H3", key: "11ftsu" }]]);
-    const Megaphone = makeIcon("Megaphone", [["path", { d: "m3 11 18-5v12L3 14v-3z", key: "n962bs" }], ["path", { d: "M11.6 16.8a3 3 0 1 1-5.8-1.6", key: "1yl0tm" }]]);
-    const MessageCircle = makeIcon("MessageCircle", [["path", { d: "M7.9 20A9 9 0 1 0 4 16.1L2 22Z", key: "vv11sd" }]]);
-    const MicVocal = makeIcon("MicVocal", [["path", { d: "m11 7.601-5.994 8.19a1 1 0 0 0 .1 1.298l.817.818a1 1 0 0 0 1.314.087L15.09 12", key: "80a601" }], ["path", { d: "M16.5 21.174C15.5 20.5 14.372 20 13 20c-2.058 0-3.928 2.356-6 2-2.072-.356-2.775-3.369-1.5-4.5", key: "j0ngtp" }], ["circle", { cx: "16", cy: "7", r: "5", key: "d08jfb" }]]);
-    const Music2 = makeIcon("Music2", [["circle", { cx: "8", cy: "18", r: "4", key: "1fc0mg" }], ["path", { d: "M12 18V2l7 4", key: "g04rme" }]]);
-    const Newspaper = makeIcon("Newspaper", [["path", { d: "M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2", key: "7pis2x" }], ["path", { d: "M18 14h-8", key: "sponae" }], ["path", { d: "M15 18h-5", key: "95g1m2" }], ["path", { d: "M10 6h8v4h-8V6Z", key: "smlsk5" }]]);
-    const Pause = makeIcon("Pause", [["rect", { x: "14", y: "4", width: "4", height: "16", rx: "1", key: "zuxfzm" }], ["rect", { x: "6", y: "4", width: "4", height: "16", rx: "1", key: "1okwgv" }]]);
-    const Pencil = makeIcon("Pencil", [["path", { d: "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z", key: "1a8usu" }], ["path", { d: "m15 5 4 4", key: "1mk7zo" }]]);
-    const Play = makeIcon("Play", [["polygon", { points: "6 3 20 12 6 21 6 3", key: "1oa8hb" }]]);
-    const RadioIcon = makeIcon("Radio", [["path", { d: "M4.9 19.1C1 15.2 1 8.8 4.9 4.9", key: "1vaf9d" }], ["path", { d: "M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5", key: "u1ii0m" }], ["circle", { cx: "12", cy: "12", r: "2", key: "1c9p78" }], ["path", { d: "M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5", key: "1j5fej" }], ["path", { d: "M19.1 4.9C23 8.8 23 15.1 19.1 19", key: "10b0cb" }]]);
-    const RotateCcw = makeIcon("RotateCcw", [["path", { d: "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8", key: "1357e3" }], ["path", { d: "M3 3v5h5", key: "1xhq8a" }]]);
-    const Send = makeIcon("Send", [["path", { d: "M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z", key: "1ffxy3" }], ["path", { d: "m21.854 2.147-10.94 10.939", key: "12cjpa" }]]);
-    const Settings2 = makeIcon("Settings2", [["path", { d: "M20 7h-9", key: "3s1dr2" }], ["path", { d: "M14 17H5", key: "gfn3mx" }], ["circle", { cx: "17", cy: "17", r: "3", key: "18b49y" }], ["circle", { cx: "7", cy: "7", r: "3", key: "dfmy0x" }]]);
-    const Sparkles = makeIcon("Sparkles", [["path", { d: "M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z", key: "4pj2yx" }], ["path", { d: "M20 3v4", key: "1olli1" }], ["path", { d: "M22 5h-4", key: "1gvqau" }], ["path", { d: "M4 17v2", key: "vumght" }], ["path", { d: "M5 18H3", key: "zchphs" }]]);
-    const Store = makeIcon("Store", [["path", { d: "m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7", key: "ztvudi" }], ["path", { d: "M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8", key: "1b2hhj" }], ["path", { d: "M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4", key: "2ebpfo" }], ["path", { d: "M2 7h20", key: "1fcdvo" }], ["path", { d: "M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7", key: "6c3vgh" }]]);
-    const Trash2 = makeIcon("Trash2", [["path", { d: "M3 6h18", key: "d0wm0j" }], ["path", { d: "M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6", key: "4alrt4" }], ["path", { d: "M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2", key: "v07s0e" }], ["line", { x1: "10", x2: "10", y1: "11", y2: "17", key: "1uufr5" }], ["line", { x1: "14", x2: "14", y1: "11", y2: "17", key: "xtxkd" }]]);
-    const Twitter = makeIcon("Twitter", [["path", { d: "M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z", key: "pff0z6" }]]);
-    const Users = makeIcon("Users", [["path", { d: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2", key: "1yyitq" }], ["circle", { cx: "9", cy: "7", r: "4", key: "nufk8" }], ["path", { d: "M22 21v-2a4 4 0 0 0-3-3.87", key: "kshegd" }], ["path", { d: "M16 3.13a4 4 0 0 1 0 7.75", key: "1da9ce" }]]);
-    const Video = makeIcon("Video", [["path", { d: "m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5", key: "ftymec" }], ["rect", { x: "2", y: "6", width: "14", height: "12", rx: "2", key: "158x01" }]]);
-    const Volume2 = makeIcon("Volume2", [["path", { d: "M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z", key: "uqj9uw" }], ["path", { d: "M16 9a5 5 0 0 1 0 6", key: "1q6k2b" }], ["path", { d: "M19.364 18.364a9 9 0 0 0 0-12.728", key: "ijwkga" }]]);
-    const VolumeX = makeIcon("VolumeX", [["path", { d: "M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z", key: "uqj9uw" }], ["line", { x1: "22", x2: "16", y1: "9", y2: "15", key: "1ewh16" }], ["line", { x1: "16", x2: "22", y1: "9", y2: "15", key: "5ykzw1" }]]);
-    const XIcon = makeIcon("X", [["path", { d: "M18 6 6 18", key: "1bl5f8" }], ["path", { d: "m6 6 12 12", key: "d8bk6v" }]]);
-    const Youtube = makeIcon("Youtube", [["path", { d: "M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17", key: "1q2vi4" }], ["path", { d: "m10 15 5-3-5-3z", key: "1jp15x" }]]);
-    const Zap = makeIcon("Zap", [["path", { d: "M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z", key: "1xq2db" }]]);
-
-    const STREAM_PRINCIPAL = "https://stm19.voxhd.com.br:12120/stream//";
-
-    const DEFAULT_SETTINGS = {
-      principal: STREAM_PRINCIPAL,
-      zeno: "https://stream.zeno.fm/bwwwc9r9jogvv",
-      mytuner: "https://mytuner.exemplo.com/stream",
-      whatsapp: "5577991571909",
-      instagram: "radiopindaifm",
-      facebook: "pindaiFM",
-      twitter: "pindaiF",
-      telegram: "pindaifm",
-      youtube: "https://www.youtube.com/channel/UCyRFPCSd02qXgei5VCXeA6Q",
-      website: "https://www.pindaifm.com.br",
-      coverTitle: "88,9 Pindaí FM: Aqui você é tudo de bom!",
-      coverSubtitle: "Música, notícia e pedido ao vivo para toda Pindaí e região",
-      coverText: "Forró, sertanejo, gospel e os sucessos que você pede. Aqui a sua voz tem vez.",
-      conecta: "Conecta Pindaí",
-      logoUrl: ""
-    };
-
-    const DEFAULT_SCHEDULE = [
-      { id: "sch-1", start: "05:00", end: "07:00", name: "Baú Sertanejo", host: "Cleber Sales" },
-      { id: "sch-2", start: "07:00", end: "08:00", name: "Café com Jornal", host: "Eduardo Fornaro" },
-      { id: "sch-3", start: "08:00", end: "10:00", name: "Show da Manhã", host: "Nilton" },
-      { id: "sch-4", start: "10:00", end: "12:00", name: "Manhã Mais Que Demais", host: "Cleber Salles" },
-      { id: "sch-5", start: "12:00", end: "13:00", name: "Deus e Vida", host: "Pastor Nozinho" },
-      { id: "sch-6", start: "13:00", end: "15:00", name: "Show da Tarde", host: "Locutor Virtual" },
-      { id: "sch-7", start: "15:00", end: "17:00", name: "Tarde Mais Que Demais", host: "Jhone Silva" },
-      { id: "sch-8", start: "17:00", end: "18:00", name: "Fim de Tarde", host: "Ramos Neto" },
-      { id: "sch-9", start: "18:00", end: "19:00", name: "Forró Mania", host: "Patricia Vieira" },
-      { id: "sch-10", start: "19:00", end: "20:00", name: "Top Mundo", host: "Locutor Virtual" },
-      { id: "sch-11", start: "20:00", end: "21:00", name: "Manda Zap", host: "Ricardo Oliveira" },
-      { id: "sch-12", start: "21:00", end: "23:59", name: "Love Music", host: "Locutora Virtual" },
-      { id: "sch-13", start: "00:00", end: "05:00", name: "Madrugada Top", host: "Locutor Virtual" }
-    ];
-
-    const DEFAULT_TEAM = DEFAULT_SCHEDULE.map((e, idx) => ({
-      id: `team-${idx + 1}`,
-      name: e.host,
-      program: e.name,
-      time: `${e.start}–${e.end}`
-    }));
-
-    const DEFAULT_RECENT = [
-      { id: "rec-1", title: "Chuva no Sertão", artist: "Forró da Roça", audio: "" },
-      { id: "rec-2", title: "Estrada de Pindaí", artist: "Lúcia do Acordeon", audio: "" },
-      { id: "rec-3", title: "Noite de São João", artist: "Banda Sertão Vivo", audio: "" },
-      { id: "rec-4", title: "Luz da Manhã", artist: "Vozes do Vale", audio: "" }
-    ];
-
-    const DEFAULT_SONGS = [
-      { id: "song-1", title: "Chuva no Sertão", artist: "Forró da Roça", audio: "" },
-      { id: "song-2", title: "Estrada de Pindaí", artist: "Lúcia do Acordeon", audio: "" },
-      { id: "song-3", title: "Noite de São João", artist: "Banda Sertão Vivo", audio: "" },
-      { id: "song-4", title: "Luz da Manhã", artist: "Vozes do Vale", audio: "" }
-    ];
-
-    const DEFAULT_VIDEOS = [
-      { id: "vid-1", title: "Festa do Padroeiro agita o centro de Pindaí", youtube: "https://www.youtube.com/watch?v=exemplo1", desc: "Shows, feira e muita música na praça principal." },
-      { id: "vid-2", title: "Feira livre: o sabor e a conversa do sábado", youtube: "https://youtu.be/exemplo2", desc: "Produtores locais mostram o melhor da agricultura familiar." },
-      { id: "vid-3", title: "Pôr do sol no sertão visto de Pindaí", youtube: "https://www.youtube.com/watch?v=exemplo3", desc: "Imagens da paisagem que é cartão-postal da nossa terra." }
-    ];
-
-    const DEFAULT_NEWS = [
-      { id: "news-1", title: "Festa da cidade reúne famílias na praça central", text: "A programação contou com shows, barracas de comidas típicas e apresentações culturais. A organização agradeceu a presença de moradores e visitantes.", date: "Hoje em Pindaí" },
-      { id: "news-2", title: "Feira do produtor fortalece a economia local", text: "Agricultores da região levaram frutas, verduras, queijos e artesanato. A feira acontece todos os sábados e já virou ponto de encontro.", date: "Nesta semana" },
-      { id: "news-3", title: "Chuva anima quem vive do campo", text: "A chuva chegou em boa hora para o plantio e renovou a esperança de quem vive da terra. Produtores comemoram e já planejam a próxima colheita.", date: "No sertão baiano" }
-    ];
-
-    const DEFAULT_PARTNERS = [
-      { id: "part-1", name: "Mercado Exemplo", whatsapp: "5577991000001", text: "Tudo para sua casa, com preço bom e atendimento da nossa gente.", color: "#e11d2e" },
-      { id: "part-2", name: "Farmácia Exemplo", whatsapp: "5577991000002", text: "Cuidado e atenção para sua família, bem no centro de Pindaí.", color: "#15803d" },
-      { id: "part-3", name: "Loja Exemplo", whatsapp: "5577991000003", text: "Moda, casa e novidades para toda a família.", color: "#111111" },
-      { id: "part-4", name: "Lanchonete Exemplo", whatsapp: "5577991000004", text: "Lanche fresquinho, suco gelado e aquele bate-papo bom.", color: "#b45309" }
-    ];
-
-    const PARTNER_COLORS = [
-      { label: "Vermelho", value: "#e11d2e" },
-      { label: "Preto", value: "#111111" },
-      { label: "Verde", value: "#15803d" },
-      { label: "Laranja", value: "#b45309" },
-      { label: "Azul", value: "#1d4ed8" },
-      { label: "Roxo", value: "#7c3aed" },
-      { label: "Rosa", value: "#be185d" }
-    ];
-
-    const getInitials = (text = "") => text.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "FM";
-
-    const toMinutes = (hhmm = "00:00") => {
-      const [h, m] = hhmm.split(":").map(Number);
-      return (h || 0) * 60 + (m || 0);
-    };
-
-    const getBahiaMinutes = (date) => {
-      try {
-        const parts = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Bahia", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(date);
-        const h = Number(parts.find((p) => p.type === "hour")?.value || 0);
-        const m = Number(parts.find((p) => p.type === "minute")?.value || 0);
-        return h * 60 + m;
-      } catch {
-        return date.getHours() * 60 + date.getMinutes();
-      }
-    };
-
-    const getBahiaTimeString = (date) => {
-      try {
-        return new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Bahia", hour: "2-digit", minute: "2-digit", hour12: false }).format(date);
-      } catch {
-        return `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
-      }
-    };
-
-    const isShowOnAir = (slot, nowMins) => {
-      const start = toMinutes(slot.start);
-      const end = slot.end === "23:59" ? 1440 : toMinutes(slot.end);
-      if (start <= end) return nowMins >= start && nowMins < end;
-      return nowMins >= start || nowMins < end;
-    };
-
-    const normalizePrincipal = (url) => {
-      if (!url) return STREAM_PRINCIPAL;
-      if (url === "https://stm19.voxhd.com.br:12120/stream") return STREAM_PRINCIPAL;
-      return url;
-    };
-
-    function getEmbeddedSnapshot() {
-      const snap = window.__PINDAI_FM_DATA__;
-      return snap && typeof snap === "object" ? snap : null;
-    }
-
-    function readCollection(collection, fallback) {
-      try {
-        const raw = localStorage.getItem(STORAGE_PREFIX + collection);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length) return parsed;
-        }
-      } catch {}
-      const snap = getEmbeddedSnapshot();
-      const mapKey = {
-        radio_recent: "recent",
-        radio_songs: "songs",
-        radio_videos: "videos",
-        radio_news: "news",
-        radio_schedule: "schedule",
-        radio_team: "team",
-        radio_partners: "partners"
-      }[collection];
-      if (snap && mapKey && Array.isArray(snap[mapKey]) && snap[mapKey].length) {
-        return snap[mapKey];
-      }
-      return fallback;
-    }
-
-    function writeCollection(collection, records) {
-      try {
-        localStorage.setItem(STORAGE_PREFIX + collection, JSON.stringify(records));
-      } catch {}
-    }
-
-    async function callAction(action, args = {}) {
-      try {
-        const res = await fetch("actions", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ action, args })
-        });
-        if (res.ok) {
-          const data = await res.json().catch(() => ({}));
-          if (!data.error && data.data !== undefined) return data.data;
-        }
-      } catch {}
-
-      const col = args.collection;
-      if (action === "records.list") {
-        if (col === "radio_settings") {
-          const snap = getEmbeddedSnapshot();
-          if (snap && snap.settings && typeof snap.settings === "object") {
-            return { records: [{ id: "settings-1", value: { ...DEFAULT_SETTINGS, ...snap.settings } }] };
-          }
-        }
-        const fallbacks = {
-          radio_recent: DEFAULT_RECENT,
-          radio_songs: DEFAULT_SONGS,
-          radio_videos: DEFAULT_VIDEOS,
-          radio_news: DEFAULT_NEWS,
-          radio_schedule: DEFAULT_SCHEDULE,
-          radio_team: DEFAULT_TEAM,
-          radio_partners: DEFAULT_PARTNERS,
-          radio_settings: [{ id: "settings-1", ...DEFAULT_SETTINGS }]
-        };
-        const list = readCollection(col, fallbacks[col] || []);
-        return { records: list.map((item, idx) => ({ id: item.id || `${col}-${idx + 1}`, value: item })) };
-      }
-      if (action === "records.create") {
-        const list = readCollection(col, []);
-        const id = `${col}-${Date.now()}`;
-        const next = [...list, { ...args.value, id }];
-        writeCollection(col, next);
-        return { id, value: args.value };
-      }
-      if (action === "records.replace") {
-        const list = readCollection(col, []);
-        const next = list.map((item) => (item.id === args.id ? { ...args.value, id: args.id } : item));
-        writeCollection(col, next);
-        return { id: args.id, value: args.value };
-      }
-      if (action === "records.delete") {
-        const list = readCollection(col, []);
-        const next = list.filter((item) => item.id !== args.id);
-        writeCollection(col, next);
-        return { deleted: true };
-      }
-      return {};
-    }
-
-    function RadioLogo({ logoUrl, size = "md" }) {
-      const dims = size === "lg" ? "w-20 h-20 sm:w-24 sm:h-24 rounded-3xl" : "w-11 h-11 rounded-2xl";
-      if (logoUrl && logoUrl.trim()) {
-        return (
-          <img
-            src={logoUrl.trim()}
-            alt="88,9 Pindaí FM"
-            className={`${dims} object-cover shrink-0 bg-[#111] shadow-[0_0_24px_rgba(225,29,46,.35)]`}
-          />
-        );
-      }
-      return (
-        <div className={`${dims} bg-[#e11d2e] text-white grid place-items-center shrink-0 relative overflow-hidden shadow-[0_0_28px_rgba(225,29,46,.45)]`}>
-          <div className="absolute inset-0 bg-gradient-to-br from-[#e11d2e] via-[#b91c1c] to-[#2b0509]" />
-          <div className="relative text-center leading-none">
-            <span className="block display font-black text-xs sm:text-sm tracking-tight text-[#ffc531]">88,9</span>
-            <RadioIcon size={size === "lg" ? 22 : 16} className="mx-auto my-0.5 text-white" />
-            <span className="block display font-extrabold text-[9px] sm:text-[10px] tracking-wider text-white">FM</span>
+  <!-- TOPO / CABEÇALHO -->
+  <header class="sticky top-0 z-40 bg-brandDark/95 backdrop-blur border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <a href="#topo" class="flex items-center gap-3 shrink-0">
+        <div class="w-10 h-10 rounded-full bg-brandRed flex items-center justify-center shadow-md">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.5 14.5a5 5 0 010-7m7 0a5 5 0 010 7m-10.5 3a9 9 0 010-13m14 0a9 9 0 010 13M12 12h.01" />
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="font-extrabold tracking-tight text-base sm:text-lg">
+            RÁDIO PINDAÍ <span class="text-brandRed">FM</span>
+          </div>
+          <div class="text-[10px] tracking-[0.18em] text-zinc-400 uppercase">
+            Pindaí • Bahia • Ao Vivo
           </div>
         </div>
-      );
-    }
+      </a>
 
-    function Carousel({ label, items, renderItem }) {
-      const trackRef = useRef(null);
-      const [index, setIndex] = useState(0);
-      const [paused, setPaused] = useState(false);
+      <nav class="hidden lg:flex items-center gap-5 text-xs font-medium text-zinc-300">
+        <a href="#ultimas-tocadas" class="hover:text-white transition">Últimas Tocadas</a>
+        <a href="#grade" class="hover:text-white transition">Grade</a>
+        <a href="#equipe" class="hover:text-white transition">Equipe</a>
+        <a href="#parceiros" class="hover:text-white transition">Parceiros</a>
+        <a href="#videos" class="hover:text-white transition">Vídeos</a>
+        <a href="#noticias" class="hover:text-white transition">Notícias</a>
+        <a href="#top-musicas" class="hover:text-white transition">Top Músicas</a>
+        <a href="#contatos" class="hover:text-white transition">Contatos</a>
+      </nav>
 
-      const goTo = (target) => {
-        if (!items.length) return;
-        const nextIdx = ((target % items.length) + items.length) % items.length;
-        setIndex(nextIdx);
-        const track = trackRef.current;
-        if (track && track.children[nextIdx]) {
-          track.scrollTo({ left: track.children[nextIdx].offsetLeft - 2, behavior: "smooth" });
-        }
-      };
+      <div class="flex items-center gap-2.5 shrink-0">
+        <button onclick="scrollToPlayerAndPlay()" class="inline-flex items-center gap-2 bg-brandRed hover:bg-brandRedDark text-white text-xs font-bold px-3.5 py-2 rounded-full transition cursor-pointer">
+          <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+          AO VIVO
+        </button>
+        <button onclick="openAdminModal()" class="bg-white hover:bg-zinc-200 text-zinc-950 text-xs font-bold px-3.5 py-2 rounded-full transition cursor-pointer">
+          Painel Admin
+        </button>
+      </div>
+    </div>
+  </header>
 
-      useEffect(() => {
-        if (paused || items.length <= 1) return;
-        const timer = setInterval(() => goTo(index + 1), 4000);
-        return () => clearInterval(timer);
-      }, [paused, index, items.length]);
+  <!-- HERO + PLAYER -->
+  <section id="topo" class="relative overflow-hidden bg-gradient-to-br from-[#1b0709] via-[#0c0a0b] to-[#09090b] pt-10 pb-12 border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
 
-      useEffect(() => {
-        setIndex(0);
-      }, [items.length]);
+      <!-- Coluna Esquerda -->
+      <div class="lg:col-span-7 space-y-5">
+        <h1 class="text-5xl sm:text-6xl font-black tracking-tight leading-[1.03]">
+          88,9 Pindaí FM: Aqui você é tudo <br />de bom!
+        </h1>
 
-      if (!items.length) return null;
+        <div class="space-y-1 text-zinc-300 text-sm sm:text-base">
+          <p class="font-medium text-zinc-200">Música, notícia e pedido ao vivo para toda Pindaí e região</p>
+          <p class="text-zinc-400">Forró, sertanejo, gospel e os sucessos que você pede. Aqui a sua voz tem vez.</p>
+        </div>
 
-      return (
-        <div
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
-          onFocus={() => setPaused(true)}
-          onBlur={() => setPaused(false)}
-        >
-          <div ref={trackRef} className="flex gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-smooth pb-1" aria-label={label}>
-            {items.map((item, idx) => (
-              <div key={item.id || idx} className="snap-start shrink-0 w-[85%] sm:w-[48%] lg:w-[32%]">
-                {renderItem(item, idx)}
-              </div>
-            ))}
+        <div class="inline-flex flex-wrap items-center gap-2 bg-white/5 border border-white/10 rounded-full px-3.5 py-1.5 text-xs sm:text-sm">
+          <span class="bg-brandRed text-white font-extrabold text-[10px] uppercase px-2.5 py-0.5 rounded-full">
+            ● No ar agora
+          </span>
+          <span id="hero-show-title" class="font-bold text-white">Tarde mais que demais</span>
+          <span id="hero-show-host" class="text-zinc-300">com Jhone Silva • 15:00–17:00</span>
+        </div>
+
+        <!-- Equalizador -->
+        <div class="pt-1">
+          <div id="equalizer" class="flex items-end gap-1.5 h-10 w-44">
+            <span class="eq-bar w-2 rounded-t bg-brandGold" style="animation-delay: 0s; height: 35%;"></span>
+            <span class="eq-bar w-2 rounded-t bg-brandGold" style="animation-delay: 0.12s; height: 70%;"></span>
+            <span class="eq-bar w-2 rounded-t bg-brandGold" style="animation-delay: 0.24s; height: 95%;"></span>
+            <span class="eq-bar w-2 rounded-t bg-brandGold" style="animation-delay: 0.36s; height: 55%;"></span>
+            <span class="eq-bar w-2 rounded-t bg-brandGold" style="animation-delay: 0.48s; height: 85%;"></span>
+            <span class="eq-bar w-2 rounded-t bg-brandGold" style="animation-delay: 0.6s; height: 40%;"></span>
+            <span class="eq-bar w-2 rounded-t bg-brandGold" style="animation-delay: 0.18s; height: 75%;"></span>
+            <span class="eq-bar w-2 rounded-t bg-brandGold" style="animation-delay: 0.3s; height: 50%;"></span>
+            <span class="eq-bar w-2 rounded-t bg-brandGold" style="animation-delay: 0.42s; height: 90%;"></span>
+            <span class="eq-bar w-2 rounded-t bg-brandGold" style="animation-delay: 0.54s; height: 45%;"></span>
           </div>
-          <div className="flex items-center justify-between gap-3 mt-4">
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => goTo(index - 1)}
-                aria-label="Anterior"
-                className="w-10 h-10 rounded-full bg-white text-black grid place-items-center font-bold shadow hover:bg-[#ffc531] cursor-pointer"
-              >
-                <ChevronLeft size={20} />
-              </button>
-              <button
-                type="button"
-                onClick={() => goTo(index + 1)}
-                aria-label="Próximo"
-                className="w-10 h-10 rounded-full bg-white text-black grid place-items-center font-bold shadow hover:bg-[#ffc531] cursor-pointer"
-              >
-                <ChevronRight size={20} />
-              </button>
-            </div>
-            <div className="flex gap-1.5 flex-wrap justify-end" role="tablist" aria-label="Páginas do carrossel">
-              {items.map((_, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => goTo(idx)}
-                  aria-label={`Ir para o card ${idx + 1}`}
-                  className={`h-2.5 rounded-full transition-all cursor-pointer ${idx === index ? "w-7 bg-[#e11d2e]" : "w-2.5 bg-zinc-600 hover:bg-zinc-400"}`}
-                />
-              ))}
-            </div>
-            <span className="hidden sm:block text-xs text-zinc-400 font-bold whitespace-nowrap">
-              {index + 1} de {items.length}
-            </span>
+          <div class="text-[11px] font-bold tracking-[0.18em] text-zinc-400 uppercase mt-1.5">
+            Aperte o play
           </div>
         </div>
-      );
-    }
 
-    function SectionHeader({ kicker, title, icon, dark = false }) {
-      return (
-        <div className="flex items-end justify-between gap-4 mb-6">
+        <!-- Botões de Ação -->
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <button onclick="togglePlay()" id="hero-play-btn" class="inline-flex items-center gap-2.5 bg-brandRed hover:bg-brandRedDark text-white font-bold text-xs sm:text-sm uppercase tracking-wide px-6 py-3.5 rounded-xl shadow-lg shadow-brandRed/25 transition cursor-pointer">
+            <svg id="hero-play-icon" class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+            <span id="hero-play-label">Ouvir agora</span>
+          </button>
+
+          <a href="#pedir-musica" class="inline-flex items-center gap-2 bg-zinc-900 hover:bg-zinc-800 border border-white/15 text-white font-semibold text-xs sm:text-sm px-5 py-3.5 rounded-xl transition">
+            Pedir música
+          </a>
+
+          <a href="#grade" class="inline-flex items-center gap-1 text-zinc-300 hover:text-white font-medium text-xs sm:text-sm px-3 py-3.5 transition">
+            Ver programação &rsaquo;
+          </a>
+        </div>
+
+        <p id="player-status-caption" class="text-xs text-brandGold/90 font-medium">
+          Pronto para tocar. Aperte o play.
+        </p>
+
+        <!-- Contadores -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-6 pt-4 border-t border-white/10">
           <div>
-            <p className={`text-xs font-extrabold tracking-[0.2em] ${dark ? "text-[#ffc531]" : "text-[#e11d2e]"}`}>{kicker}</p>
-            <h2 className={`display text-4xl sm:text-5xl font-extrabold leading-none mt-2 flex items-center gap-2 ${dark ? "text-white" : "text-black"}`}>
-              {icon}
-              {title}
-            </h2>
+            <div id="stat-grade" class="text-2xl sm:text-3xl font-black text-white">13</div>
+            <div class="text-xs text-zinc-400">programas na grade</div>
           </div>
-          <span className="hidden sm:block text-6xl font-black opacity-10 leading-none text-white">FM</span>
+          <div>
+            <div id="stat-equipe" class="text-2xl sm:text-3xl font-black text-white">13</div>
+            <div class="text-xs text-zinc-400">pessoas na equipe</div>
+          </div>
+          <div>
+            <div id="stat-videos" class="text-2xl sm:text-3xl font-black text-white">3</div>
+            <div class="text-xs text-zinc-400">vídeos em destaque</div>
+          </div>
+          <div>
+            <div id="stat-noticias" class="text-2xl sm:text-3xl font-black text-white">3</div>
+            <div class="text-xs text-zinc-400">notícias de Pindaí</div>
+          </div>
         </div>
-      );
-    }
+      </div>
 
-    function AdminCard({ title, intro, children }) {
-      return (
-        <section className="bg-white rounded-3xl border p-5 sm:p-6 shadow-sm">
-          <h2 className="text-2xl font-extrabold">{title}</h2>
-          <p className="text-sm text-zinc-500 mt-1">{intro}</p>
-          <div className="mt-5">{children}</div>
-        </section>
-      );
-    }
+      <!-- Coluna Direita: Card Player -->
+      <div id="player-card" class="lg:col-span-5">
+        <div class="bg-white text-zinc-900 rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5">
+          <div class="flex items-center justify-between gap-4">
+            <div class="flex items-center gap-4 flex-1">
+              <button onclick="togglePlay()" aria-label="Play ou Pause" class="w-12 h-12 rounded-full bg-brandRed hover:bg-brandRedDark text-white flex items-center justify-center shrink-0 shadow transition cursor-pointer">
+                <svg id="card-play-icon" class="w-5 h-5 fill-current ml-0.5" viewBox="0 0 24 24">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+              </button>
 
-    function Field({ label, help, children }) {
-      return (
-        <label className="block">
-          <span className="font-bold text-sm">{label}</span>
-          <span className="block text-xs text-zinc-500 mt-1 mb-2">{help}</span>
-          {children}
-        </label>
-      );
-    }
+              <div class="flex-1 space-y-1.5">
+                <div class="flex items-center gap-2 text-xs font-semibold text-zinc-600">
+                  <button onclick="toggleMute()" class="hover:text-zinc-900 cursor-pointer" title="Silenciar / Ativar som">
+                    <svg id="vol-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+                    </svg>
+                  </button>
+                  <span>Volume: <strong id="vol-label">80%</strong></span>
+                </div>
+                <input id="vol-slider" type="range" min="0" max="100" value="80" oninput="setVolume(this.value)" class="w-full accent-brandRed cursor-pointer h-1.5 bg-zinc-200 rounded-lg" />
+              </div>
+            </div>
 
-    function RadioPlayer({ playing, onTogglePlay, onReload, playerStatus, volume, setVolume, muted, setMuted, source, chooseSource, sourceLabel, nowPlaying, audioRef, sourceUrl, logoUrl }) {
-      return (
-        <section aria-label="Player da rádio" className="bg-white text-black rounded-[1.8rem] p-5 sm:p-6 shadow-[0_25px_70px_rgba(0,0,0,.5)] relative overflow-hidden flex flex-col">
-          <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#e11d2e] via-[#ffc531] to-[#e11d2e]" />
-          <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-2 bg-[#e11d2e] text-white px-3 py-1 rounded-full text-xs font-extrabold">
-              <span className="w-2 h-2 bg-white rounded-full animate-pulse" />
-              AO VIVO
-            </span>
-            <span className="text-xs font-bold text-zinc-500 flex items-center gap-1">
-              <Headphones size={14} />
-              128 KBPS • ESTÉREO
-            </span>
-          </div>
-
-          <div className="flex items-center gap-4 mt-5">
-            <RadioLogo logoUrl={logoUrl} size="lg" />
-            <div className="min-w-0">
-              <p className="text-[11px] font-extrabold tracking-widest text-[#e11d2e]">TOCANDO AGORA</p>
-              <p className="display font-extrabold text-2xl leading-[1.05] mt-1 [overflow-wrap:anywhere]">{nowPlaying}</p>
-              <p className="text-sm text-zinc-500 mt-1">
-                Fonte: <strong className="text-black">{sourceLabel}</strong>
-              </p>
+            <div class="text-[11px] font-bold tracking-wider text-zinc-500 uppercase shrink-0">
+              Ao vivo • Pindaí
             </div>
           </div>
 
-          <div role="status" className="mt-4 bg-zinc-100 border border-zinc-200 rounded-xl px-3 py-2.5 text-sm font-bold text-zinc-800">
-            {playerStatus}
-          </div>
-
-          <div className="flex items-center gap-4 mt-5">
-            <button
-              type="button"
-              onClick={onTogglePlay}
-              className="w-16 h-16 shrink-0 bg-[#e11d2e] text-white rounded-full grid place-items-center shadow-lg cursor-pointer"
-              aria-label={playing ? "Pausar rádio" : "Tocar rádio"}
-            >
-              {playing ? <Pause size={28} /> : <Play className="ml-1" size={28} />}
-            </button>
-            <div className="flex-1">
-              <div className="flex items-center gap-2">
-                <button type="button" onClick={() => setMuted(!muted)} aria-label="Volume" className="cursor-pointer">
-                  {muted || volume === 0 ? <VolumeX size={20} /> : <Volume2 size={20} />}
-                </button>
-                <input
-                  aria-label="Volume"
-                  type="range"
-                  min={0}
-                  max={100}
-                  value={volume}
-                  onChange={(e) => {
-                    setVolume(Number(e.target.value));
-                    setMuted(false);
-                  }}
-                  className="w-full"
-                />
-              </div>
-              <div className="flex justify-between text-xs text-zinc-500 mt-2">
-                <span>Volume: {muted ? 0 : volume}%</span>
-                <span>AO VIVO • PINDAÍ</span>
-              </div>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={onReload}
-            className="mt-4 flex items-center justify-center gap-2 border border-zinc-300 py-3 rounded-full font-extrabold text-sm cursor-pointer"
-          >
-            <RotateCcw size={17} />
+          <button onclick="reloadStream()" class="w-full py-2.5 px-4 rounded-xl border border-zinc-200 hover:bg-zinc-50 text-zinc-700 font-semibold text-xs inline-flex items-center justify-center gap-2 transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
             Recarregar stream
           </button>
 
-          <div className="mt-5">
-            <p className="text-xs font-extrabold tracking-widest text-zinc-500 mb-2">TROCAR A FONTE DO SOM • NÃO FIQUE SEM TRANSMITIR</p>
-            <div className="grid grid-cols-3 gap-2">
-              {[["principal", "Principal"], ["zeno", "Zeno • Plano B"], ["mytuner", "MyTuner"]].map(([key, label]) => (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => chooseSource(key, label)}
-                  className={`py-3 px-1 rounded-xl text-[11px] sm:text-xs font-extrabold border cursor-pointer ${
-                    source === key ? "bg-black text-white border-black" : "bg-zinc-100 border-zinc-200"
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
+          <div class="space-y-2.5 pt-1">
+            <div class="text-[10px] font-extrabold tracking-[0.14em] text-zinc-500 uppercase">
+              Trocar a fonte do som • Não fique sem transmitir
             </div>
-            <p className="text-[11px] text-zinc-400 mt-3 break-all">Fonte atual: {sourceUrl}</p>
+            <div class="grid grid-cols-3 gap-2">
+              <button data-source="principal" onclick="selectStreamSource('principal')" class="stream-btn py-2 px-2.5 rounded-xl text-xs font-bold border border-zinc-900 bg-zinc-900 text-white transition cursor-pointer">
+                Principal
+              </button>
+              <button data-source="zeno" onclick="selectStreamSource('zeno')" class="stream-btn py-2 px-2.5 rounded-xl text-xs font-bold border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 transition cursor-pointer">
+                Zeno • Plano B
+              </button>
+              <button data-source="mytuner" onclick="selectStreamSource('mytuner')" class="stream-btn py-2 px-2.5 rounded-xl text-xs font-bold border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 transition cursor-pointer">
+                MyTuner
+              </button>
+            </div>
+            <div id="stream-url-display" class="text-[11px] text-zinc-400 truncate">
+              Fonte atual: https://stm19.voxhd.com.br:12120/stream//
+            </div>
           </div>
 
-          <a
-            href={`https://wa.me/5577991571909?text=${encodeURIComponent("Olá, Rádio Pindaí FM! Quero pedir uma música.")}`}
-            target="_blank"
-            rel="noopener"
-            className="mt-auto pt-5 flex items-center justify-center gap-2 bg-[#111] text-white py-3.5 rounded-full font-extrabold text-sm"
-          >
-            <MessageCircle size={18} />
+          <a href="https://wa.me/5577991571909?text=Ol%C3%A1%20R%C3%A1dio%20Pinda%C3%AD%20FM!%20Gostaria%20de%20pedir%20uma%20m%C3%BAsica." target="_blank" rel="noopener noreferrer" class="w-full py-3.5 px-4 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-2 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+            </svg>
             Pedir música no WhatsApp
           </a>
+        </div>
+      </div>
+    </div>
+  </section>
 
-          <audio ref={audioRef} preload="none" className="hidden" />
-        </section>
-      );
-    }
+  <!-- FAIXA AMARELA -->
+  <div class="bg-brandGold text-zinc-950 py-2.5 px-4 text-center text-[11px] sm:text-xs font-black tracking-wide uppercase">
+    Manda seu alô no WhatsApp (77) 99157-1909 • Peça sua música • Pindaí • Bahia • Forró • Sertanejo • Gospel
+  </div>
 
-    function buildExportableHtml({ settings, recent, songs, videos, news, schedule, team, partners }) {
-      const safePayload = JSON.stringify({
-        settings: { ...settings, principal: normalizePrincipal(settings?.principal || STREAM_PRINCIPAL) },
-        recent,
-        songs,
-        videos,
-        news,
-        schedule,
-        team,
-        partners
-      }).replace(/</g, "\\u003c");
+  <!-- ÚLTIMAS TOCADAS -->
+  <section id="ultimas-tocadas" class="relative py-14 border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex items-end justify-between mb-6">
+        <div>
+          <div class="text-[11px] font-extrabold tracking-[0.18em] text-brandGold uppercase mb-1">
+            Acabou de tocar
+          </div>
+          <h2 class="text-3xl sm:text-4xl font-black tracking-tight flex items-center gap-2.5">
+            <span class="text-zinc-400 text-2xl">♪</span>
+            Últimas Tocadas
+          </h2>
+        </div>
+        <span class="text-5xl sm:text-6xl font-black text-white/[0.06] select-none">FM</span>
+      </div>
 
-      const currentSource = document.documentElement.outerHTML;
-      const appScriptMatch = currentSource.match(/<script type="text\/babel">([\s\S]*?)<\/script>/);
-      const appScriptBody = appScriptMatch ? appScriptMatch[1] : "";
-      const safeAppScript = appScriptBody.replace(/<\/script>/gi, "<\\/script>");
-      const pageTitle = (settings?.coverTitle || "88,9 Pindaí FM — Aqui você é tudo de bom!")
-        .replace(/</g, "<")
-        .replace(/>/g, ">");
+      <div id="ultimas-tocadas-list" class="bg-brandCard border border-white/10 rounded-2xl divide-y divide-white/10 overflow-hidden"></div>
+    </div>
+  </section>
 
-      return `<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>${pageTitle}</title>
-  <script src="https://cdn.tailwindcss.com"><\/script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --safe-area-inset-top: env(safe-area-inset-top, 0px);
-    }
-    body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background: #0a0a0c;
-      color: #ffffff;
-      margin: 0;
-    }
-    .display {
-      font-family: 'Barlow Condensed', sans-serif;
-      letter-spacing: 0.01em;
-    }
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-    @keyframes eq {
-      0%, 100% { height: 14px; }
-      50% { height: 44px; }
-    }
-    .eq-bar {
-      animation: eq .7s ease-in-out infinite;
-    }
-    @keyframes ticker {
-      from { transform: translateX(0); }
-      to { transform: translateX(-50%); }
-    }
-    .ticker {
-      animation: ticker 22s linear infinite;
-    }
-    .field {
-      width: 100%;
-      border: 1px solid #d9d0c3;
-      background: #fff;
-      color: #111;
-      padding: 12px 14px;
-      border-radius: 12px;
-      outline: none;
-    }
-    .field:focus {
-      border-color: #e11d2e;
-      box-shadow: 0 0 0 3px #fee2e2;
-    }
-    .btn-red {
-      background: #e11d2e;
-      color: #fff;
-      padding: 11px 18px;
-      border-radius: 999px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .btn-red:disabled {
-      opacity: .55;
-    }
-    .btn-ghost {
-      border: 1px solid #d9d0c3;
-      color: #111;
-      padding: 11px 16px;
-      border-radius: 999px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .icon-btn {
-      border: 1px solid #e8e1d8;
-      padding: 8px;
-      border-radius: 10px;
-      background: #fff;
-      color: #111;
-      cursor: pointer;
-    }
-  </style>
-</head>
-<body>
-  <div id="root"></div>
+  <!-- GRADE DA PROGRAMAÇÃO + NO AR AGORA + CARROSSEL GRADE -->
+  <section id="grade" class="py-14 border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
+      <div>
+        <div class="text-[11px] font-extrabold tracking-[0.18em] text-brandGold uppercase mb-1">
+          Grade da Programação
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <h2 class="text-3xl sm:text-4xl font-black tracking-tight flex items-center gap-2.5">
+            <span class="text-zinc-400 text-2xl">📅</span>
+            Grade da Programação
+          </h2>
+          <span class="text-5xl sm:text-6xl font-black text-white/[0.06] select-none">FM</span>
+        </div>
+        <div class="mt-3 flex flex-wrap items-center gap-3 text-xs">
+          <span class="inline-flex items-center gap-1.5 bg-zinc-900 border border-white/10 rounded-full px-3 py-1 font-semibold text-zinc-200">
+            🕒 Agora em Pindaí: <strong id="pindai-clock" class="text-white">16:41</strong>
+          </span>
+          <span class="text-zinc-400">Horário de Brasília / Bahia • Sincronizado com a grade</span>
+        </div>
+      </div>
+
+      <!-- Banner No Ar Agora -->
+      <div class="bg-gradient-to-r from-brandRed to-[#c81625] rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-lg">
+        <div class="space-y-1.5">
+          <span class="inline-flex items-center gap-1.5 bg-white text-brandRed font-black text-[10px] uppercase px-2.5 py-0.5 rounded-full">
+            ● No ar agora
+          </span>
+          <div id="banner-show-title" class="text-2xl sm:text-3xl font-black text-white">
+            Tarde mais que demais
+          </div>
+          <div id="banner-show-host" class="text-sm text-white/90 font-medium">
+            com Jhone Silva • 15:00–17:00
+          </div>
+        </div>
+        <button onclick="scrollToPlayerAndPlay()" class="inline-flex items-center justify-center gap-2 bg-white hover:bg-zinc-100 text-zinc-950 font-bold text-xs sm:text-sm px-5 py-3 rounded-xl transition shrink-0 cursor-pointer">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+          Ouvir agora
+        </button>
+      </div>
+
+      <!-- Carrossel da Grade -->
+      <div class="space-y-4 pt-1">
+        <div id="grade-carousel" class="flex gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-smooth pb-1"></div>
+
+        <div class="flex items-center justify-between gap-4 pt-1">
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="prevGradePage()" aria-label="Programação anterior" class="w-9 h-9 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-white/15 flex items-center justify-center text-white transition cursor-pointer">
+              &lsaquo;
+            </button>
+            <button type="button" onclick="nextGradePage()" aria-label="Próxima programação" class="w-9 h-9 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-white/15 flex items-center justify-center text-white transition cursor-pointer">
+              &rsaquo;
+            </button>
+          </div>
+
+          <div id="grade-dots" class="flex items-center gap-1.5 flex-wrap justify-center"></div>
+
+          <div id="grade-counter" class="text-xs font-semibold text-zinc-400">1 de 13</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NOSSA EQUIPE -->
+  <section id="equipe" class="py-14 border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
+      <div class="flex items-end justify-between">
+        <div>
+          <div class="text-[11px] font-extrabold tracking-[0.18em] text-brandGold uppercase mb-1">
+            Quem faz a rádio
+          </div>
+          <h2 class="text-3xl sm:text-4xl font-black tracking-tight flex items-center gap-2.5">
+            <span class="text-zinc-400 text-2xl">👥</span>
+            Nossa Equipe
+          </h2>
+        </div>
+        <span class="text-5xl sm:text-6xl font-black text-white/[0.06] select-none">FM</span>
+      </div>
+
+      <div id="equipe-carousel" class="flex gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-smooth pb-1"></div>
+
+      <div class="flex items-center justify-between gap-4 pt-1">
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="prevEquipePage()" aria-label="Equipe anterior" class="w-9 h-9 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-white/15 flex items-center justify-center text-white transition cursor-pointer">
+            &lsaquo;
+          </button>
+          <button type="button" onclick="nextEquipePage()" aria-label="Próxima equipe" class="w-9 h-9 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-white/15 flex items-center justify-center text-white transition cursor-pointer">
+            &rsaquo;
+          </button>
+        </div>
+
+        <div id="equipe-dots" class="flex items-center gap-1.5 flex-wrap justify-center"></div>
+
+        <div id="equipe-counter" class="text-xs font-semibold text-zinc-400">1 de 13</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PARCEIROS DA RÁDIO (CARROSSEL DE PARCEIROS) -->
+  <section id="parceiros" class="py-14 bg-brandCream text-zinc-950 border-b border-zinc-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
+      <div class="flex items-end justify-between">
+        <div>
+          <div class="text-[11px] font-extrabold tracking-[0.18em] text-brandRed uppercase mb-1">
+            Quem apoia a nossa rádio
+          </div>
+          <h2 class="text-3xl sm:text-4xl font-black tracking-tight flex items-center gap-2.5">
+            <span class="text-zinc-800 text-2xl">🏪</span>
+            Parceiros da Rádio
+          </h2>
+        </div>
+        <span class="text-5xl sm:text-6xl font-black text-zinc-950/[0.06] select-none">FM</span>
+      </div>
+
+      <!-- Banner Anuncie Aqui -->
+      <div class="bg-brandDark text-white rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md">
+        <div class="space-y-1">
+          <div class="font-bold text-base sm:text-lg flex items-center gap-2">
+            <span class="text-brandGold">📢</span>
+            Anuncie Aqui
+          </div>
+          <p class="text-xs sm:text-sm text-zinc-300 max-w-2xl">
+            Sua empresa aqui, pertinho de quem ouve a rádio todos os dias em Pindaí. Fale com a gente no WhatsApp da rádio e saiba como anunciar.
+          </p>
+        </div>
+        <a href="https://wa.me/5577991571909?text=Ol%C3%A1%20R%C3%A1dio%20Pinda%C3%AD%20FM!%20Quero%20anunciar%20minha%20empresa." target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 bg-[#16a34a] hover:bg-[#15803d] text-white font-bold text-xs sm:text-sm px-5 py-3 rounded-xl transition shrink-0">
+          <span>💬</span>
+          Quero anunciar
+        </a>
+      </div>
+
+      <!-- Carrossel de Parceiros -->
+      <div class="relative">
+        <div id="parceiros-carousel" class="flex gap-5 overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-smooth pb-1"></div>
+
+        <div class="flex items-center justify-between gap-4 pt-5">
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="prevParceiroSlide()" aria-label="Parceiro anterior" class="w-9 h-9 rounded-full bg-white hover:bg-zinc-100 border border-zinc-300 flex items-center justify-center text-zinc-900 font-bold shadow-sm transition cursor-pointer">
+              &lsaquo;
+            </button>
+            <button type="button" onclick="nextParceiroSlide()" aria-label="Próximo parceiro" class="w-9 h-9 rounded-full bg-white hover:bg-zinc-100 border border-zinc-300 flex items-center justify-center text-zinc-900 font-bold shadow-sm transition cursor-pointer">
+              &rsaquo;
+            </button>
+          </div>
+
+          <div id="parceiros-dots" class="flex items-center gap-2 flex-wrap justify-center"></div>
+
+          <div id="parceiros-counter" class="text-xs font-bold text-zinc-600">1 de 4</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOP VÍDEOS -->
+  <section id="videos" class="py-14 bg-brandCream text-zinc-950 border-b border-zinc-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
+      <div>
+        <div class="text-[11px] font-extrabold tracking-[0.18em] text-brandRed uppercase mb-1">
+          Assista e compartilhe
+        </div>
+        <h2 class="text-3xl sm:text-4xl font-black tracking-tight flex items-center gap-2.5">
+          <span class="text-zinc-800 text-2xl">📺</span>
+          Top Vídeos
+        </h2>
+      </div>
+
+      <div id="top-videos-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+    </div>
+  </section>
+
+  <!-- NOTÍCIAS DE PINDAÍ -->
+  <section id="noticias" class="py-14 bg-brandDark text-white border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
+      <div class="flex items-end justify-between">
+        <div>
+          <div class="text-[11px] font-extrabold tracking-[0.18em] text-brandGold uppercase mb-1">
+            Pindaí em primeiro lugar
+          </div>
+          <h2 class="text-3xl sm:text-4xl font-black tracking-tight flex items-center gap-2.5">
+            <span class="text-zinc-300 text-2xl">📰</span>
+            Notícias de Pindaí
+          </h2>
+        </div>
+        <span class="text-5xl sm:text-6xl font-black text-white/[0.06] select-none">FM</span>
+      </div>
+
+      <div id="noticias-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+    </div>
+  </section>
+
+  <!-- TOP MÚSICAS -->
+  <section id="top-musicas" class="py-14 bg-brandDark text-white border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
+      <div class="flex items-end justify-between">
+        <div>
+          <div class="text-[11px] font-extrabold tracking-[0.18em] text-brandGold uppercase mb-1">
+            O que está tocando
+          </div>
+          <h2 class="text-3xl sm:text-4xl font-black tracking-tight flex items-center gap-2.5">
+            <span class="text-zinc-400 text-2xl">≡♪</span>
+            Top Músicas
+          </h2>
+        </div>
+        <span class="text-5xl sm:text-6xl font-black text-white/[0.06] select-none">FM</span>
+      </div>
+
+      <div id="top-musicas-list" class="bg-brandCard border border-white/10 rounded-2xl divide-y divide-white/10 overflow-hidden"></div>
+    </div>
+  </section>
+
+  <!-- BANNER PEDE A SUA MÚSICA AQUI -->
+  <section id="pedir-musica" class="py-10 bg-brandDark text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="bg-gradient-to-r from-[#e5192b] via-brandRed to-[#be1222] rounded-3xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center shadow-xl">
+        <div class="lg:col-span-7 space-y-3">
+          <div class="text-[11px] font-extrabold tracking-[0.16em] text-brandGold uppercase flex items-center gap-1.5">
+            <span>🔑</span>
+            Pedidos / Fale Conosco
+          </div>
+          <h2 class="text-4xl sm:text-5xl font-black tracking-tight leading-none uppercase">
+            Pede a sua música aqui
+          </h2>
+          <p class="text-sm sm:text-base text-white/90 max-w-xl">
+            Manda o nome da música, para quem é a homenagem e a sua cidade. A gente lê no ar com carinho.
+          </p>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div class="bg-white text-zinc-950 rounded-2xl p-6 sm:p-7 space-y-4 shadow-lg">
+            <div class="space-y-1">
+              <div class="text-xs font-bold text-zinc-600">WhatsApp da rádio</div>
+              <div class="text-2xl sm:text-3xl font-black tracking-tight text-zinc-950">
+                (77) 99157-1909
+              </div>
+              <p class="text-xs text-zinc-500">
+                Atendimento para pedidos, recados, anúncios e parcerias.
+              </p>
+            </div>
+            <a href="https://wa.me/5577991571909?text=Ol%C3%A1%20R%C3%A1dio%20Pinda%C3%AD%20FM!%20Quero%20fazer%20um%20pedido%20musical%3A" target="_blank" rel="noopener noreferrer" class="w-full py-3.5 px-5 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white font-bold text-sm inline-flex items-center justify-center gap-2 transition">
+              <span>💬</span>
+              Abrir WhatsApp
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTATOS -->
+  <section id="contatos" class="py-12 bg-brandDark text-white border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
+      <div class="flex items-end justify-between">
+        <div>
+          <div class="text-[11px] font-extrabold tracking-[0.18em] text-brandGold uppercase mb-1">
+            Fale com a gente
+          </div>
+          <h2 class="text-3xl sm:text-4xl font-black tracking-tight flex items-center gap-2.5">
+            <span class="text-zinc-300 text-2xl">💬</span>
+            Contatos
+          </h2>
+        </div>
+        <span class="text-5xl sm:text-6xl font-black text-white/[0.06] select-none">FM</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <a href="https://wa.me/5577991571909" target="_blank" rel="noopener noreferrer" class="bg-brandCard hover:bg-zinc-900 border border-white/10 rounded-2xl p-5 flex items-center gap-4 transition">
+          <div class="w-11 h-11 rounded-xl bg-[#16a34a] flex items-center justify-center text-white font-bold shrink-0">WA</div>
+          <div>
+            <div class="font-bold text-sm text-white">WhatsApp</div>
+            <div class="text-xs text-zinc-400">(77) 99157-1909</div>
+          </div>
+        </a>
+
+        <a href="https://pindaifm.com.br" target="_blank" rel="noopener noreferrer" class="bg-brandCard hover:bg-zinc-900 border border-white/10 rounded-2xl p-5 flex items-center gap-4 transition">
+          <div class="w-11 h-11 rounded-xl bg-white text-zinc-950 flex items-center justify-center font-bold shrink-0">🌐</div>
+          <div>
+            <div class="font-bold text-sm text-white">Site oficial</div>
+            <div class="text-xs text-zinc-400">pindaifm.com.br</div>
+          </div>
+        </a>
+
+        <a href="https://instagram.com/radiopindaifm" target="_blank" rel="noopener noreferrer" class="bg-brandCard hover:bg-zinc-900 border border-white/10 rounded-2xl p-5 flex items-center gap-4 transition">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-amber-500 via-pink-600 to-purple-600 flex items-center justify-center text-white font-bold shrink-0">IG</div>
+          <div>
+            <div class="font-bold text-sm text-white">Instagram</div>
+            <div class="text-xs text-zinc-400">@radiopindaifm</div>
+          </div>
+        </a>
+
+        <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="bg-brandCard hover:bg-zinc-900 border border-white/10 rounded-2xl p-5 flex items-center gap-4 transition">
+          <div class="w-11 h-11 rounded-xl bg-[#1877f2] flex items-center justify-center text-white font-bold shrink-0">f</div>
+          <div>
+            <div class="font-bold text-sm text-white">Facebook</div>
+            <div class="text-xs text-zinc-400">pindaiFM</div>
+          </div>
+        </a>
+
+        <a href="https://x.com" target="_blank" rel="noopener noreferrer" class="bg-brandCard hover:bg-zinc-900 border border-white/10 rounded-2xl p-5 flex items-center gap-4 transition">
+          <div class="w-11 h-11 rounded-xl bg-white text-zinc-950 flex items-center justify-center font-bold shrink-0">𝕏</div>
+          <div>
+            <div class="font-bold text-sm text-white">Twitter / X</div>
+            <div class="text-xs text-zinc-400">@pindaiF</div>
+          </div>
+        </a>
+
+        <a href="https://t.me" target="_blank" rel="noopener noreferrer" class="bg-brandCard hover:bg-zinc-900 border border-white/10 rounded-2xl p-5 flex items-center gap-4 transition">
+          <div class="w-11 h-11 rounded-xl bg-[#0ea5e9] flex items-center justify-center text-white font-bold shrink-0">✈</div>
+          <div>
+            <div class="font-bold text-sm text-white">Telegram</div>
+            <div class="text-xs text-zinc-400">@pindaifm</div>
+          </div>
+        </a>
+
+        <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="bg-brandCard hover:bg-zinc-900 border border-white/10 rounded-2xl p-5 flex items-center gap-4 transition">
+          <div class="w-11 h-11 rounded-xl bg-brandRed flex items-center justify-center text-white font-bold shrink-0">▶</div>
+          <div>
+            <div class="font-bold text-sm text-white">YouTube</div>
+            <div class="text-xs text-zinc-400">Canal da Rádio Pindaí FM</div>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- RODAPÉ -->
+  <footer class="bg-brandDark text-white pt-12 pb-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-10 border-b border-white/10">
+        <div class="space-y-2.5">
+          <div class="font-black text-xl tracking-tight">
+            RÁDIO PINDAÍ <span class="text-brandRed">FM</span>
+          </div>
+          <p class="text-xs sm:text-sm text-zinc-400 max-w-sm leading-relaxed">
+            A voz de Pindaí, no sertão da Bahia. Música, notícia e a participação de quem vive aqui.
+          </p>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="font-bold text-sm text-white">Acompanhe</div>
+          <ul class="space-y-2 text-xs text-zinc-400">
+            <li><a href="https://wa.me/5577991571909" target="_blank" rel="noopener noreferrer" class="hover:text-white">WhatsApp • (77) 99157-1909</a></li>
+            <li><a href="https://instagram.com/radiopindaifm" target="_blank" rel="noopener noreferrer" class="hover:text-white">Instagram • @radiopindaifm</a></li>
+            <li><a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="hover:text-white">Facebook • pindaiFM</a></li>
+            <li><a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="hover:text-white">YouTube • Pindaí FM</a></li>
+          </ul>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="font-bold text-sm text-white">Conecta Pindaí</div>
+          <p class="text-xs text-zinc-400">
+            88,9 Pindaí FM: Aqui você é tudo de bom!.
+          </p>
+          <div class="pt-1">
+            <button onclick="openAdminModal()" class="inline-flex items-center gap-2 bg-zinc-900 hover:bg-zinc-800 border border-white/15 text-white text-xs font-semibold px-4 py-2 rounded-lg transition cursor-pointer">
+              ⚙ Painel Admin
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-6 text-center text-[11px] text-zinc-500">
+        © 2026 Rádio Pindaí FM • Pindaí — Bahia • pindaifm.com.br
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL DE VÍDEO (TOP VÍDEOS) -->
+  <div id="video-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm items-center justify-center p-4">
+    <div class="bg-zinc-950 border border-white/15 rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-white/10">
+        <div>
+          <div id="video-modal-badge" class="text-[10px] font-extrabold uppercase tracking-wider text-brandGold">VÍDEO 1</div>
+          <h3 id="video-modal-title" class="font-bold text-base text-white"></h3>
+        </div>
+        <button onclick="closeVideoModal()" class="text-zinc-400 hover:text-white text-xl font-bold px-2 cursor-pointer">&times;</button>
+      </div>
+      <div class="aspect-video bg-black flex items-center justify-center">
+        <iframe id="video-modal-iframe" class="w-full h-full" src="" title="Player de vídeo" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <div class="px-5 py-3.5 flex items-center justify-between gap-3 bg-zinc-900/70">
+        <p id="video-modal-desc" class="text-xs text-zinc-300"></p>
+        <a id="video-modal-yt-link" href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-brandGold hover:underline shrink-0">
+          Abrir no YouTube &rarr;
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PAINEL ADMIN -->
+  <div id="admin-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-zinc-950 border border-white/15 rounded-2xl max-w-3xl w-full my-8 overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-6 py-4 bg-zinc-900 border-b border-white/10">
+        <div>
+          <div class="text-[10px] font-extrabold uppercase tracking-widest text-brandGold">Rádio Pindaí FM</div>
+          <h3 class="font-black text-lg text-white">Painel Admin</h3>
+        </div>
+        <button onclick="closeAdminModal()" class="text-zinc-400 hover:text-white text-2xl leading-none px-2 cursor-pointer">&times;</button>
+      </div>
+
+      <!-- Tela de Login (sem senha exposta na tela) -->
+      <div id="admin-login-view" class="p-6 sm:p-8 space-y-4 max-w-md mx-auto">
+        <p class="text-xs sm:text-sm text-zinc-300">
+          Autentique-se para gerenciar os <strong>Parceiros do Carrossel</strong>, <strong>Top Vídeos</strong>, <strong>No Ar Agora</strong>, alterar a senha e gerar o <strong>index.html</strong>.
+        </p>
+        <div>
+          <label class="block text-xs font-semibold text-zinc-400 mb-1">Senha de acesso</label>
+          <input id="admin-password-input" type="password" autocomplete="current-password" placeholder="Informe sua senha" onkeydown="if(event.key==='Enter') verifyAdminPassword()" class="w-full rounded-xl bg-zinc-900 border border-white/15 px-4 py-2.5 text-sm text-white focus:outline-none focus:border-brandRed" />
+        </div>
+        <p id="admin-login-error" class="text-xs text-red-400 hidden">Credenciais inválidas.</p>
+        <div class="flex justify-end pt-2">
+          <button type="button" onclick="verifyAdminPassword()" class="bg-brandRed hover:bg-brandRedDark text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl transition cursor-pointer">
+            Entrar no Painel
+          </button>
+        </div>
+      </div>
+
+      <!-- Conteúdo do Painel Autenticado -->
+      <div id="admin-dashboard-view" class="hidden p-6 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="switchAdminTab('parceiros')" id="tab-btn-parceiros" class="admin-tab px-3.5 py-1.5 rounded-lg text-xs font-bold bg-brandRed text-white cursor-pointer">
+              Parceiros (Carrossel)
+            </button>
+            <button type="button" onclick="switchAdminTab('videos')" id="tab-btn-videos" class="admin-tab px-3.5 py-1.5 rounded-lg text-xs font-bold bg-zinc-900 text-zinc-300 hover:bg-zinc-800 cursor-pointer">
+              Top Vídeos
+            </button>
+            <button type="button" onclick="switchAdminTab('noar')" id="tab-btn-noar" class="admin-tab px-3.5 py-1.5 rounded-lg text-xs font-bold bg-zinc-900 text-zinc-300 hover:bg-zinc-800 cursor-pointer">
+              No Ar Agora
+            </button>
+            <button type="button" onclick="switchAdminTab('seguranca')" id="tab-btn-seguranca" class="admin-tab px-3.5 py-1.5 rounded-lg text-xs font-bold bg-zinc-900 text-zinc-300 hover:bg-zinc-800 cursor-pointer">
+              Segurança / Senha
+            </button>
+            <button type="button" onclick="switchAdminTab('exportar')" id="tab-btn-exportar" class="admin-tab px-3.5 py-1.5 rounded-lg text-xs font-bold bg-zinc-900 text-zinc-300 hover:bg-zinc-800 cursor-pointer">
+              Gerar index.html (GitHub)
+            </button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="resetAllData()" class="text-xs text-amber-400 hover:underline px-2 py-1 cursor-pointer">
+              Restaurar padrão
+            </button>
+            <button type="button" onclick="logoutAdmin()" class="text-xs bg-zinc-800 hover:bg-zinc-700 text-zinc-200 px-3 py-1.5 rounded-lg cursor-pointer">
+              Sair
+            </button>
+          </div>
+        </div>
+
+        <!-- Aba Parceiros -->
+        <div id="admin-tab-parceiros" class="space-y-5">
+          <form onsubmit="addParceiro(event)" class="bg-zinc-900 border border-white/10 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="sm:col-span-2 text-xs font-bold text-brandGold uppercase">Adicionar novo parceiro ao carrossel</div>
+            <input id="new-parceiro-nome" type="text" required placeholder="Nome do parceiro (ex.: Padaria Central)" class="rounded-lg bg-zinc-950 border border-white/15 px-3 py-2 text-xs text-white" />
+            <input id="new-parceiro-whatsapp" type="text" required placeholder="WhatsApp / número (ex.: 5577991571909)" class="rounded-lg bg-zinc-950 border border-white/15 px-3 py-2 text-xs text-white" />
+            <input id="new-parceiro-desc" type="text" required placeholder="Descrição curta do parceiro" class="sm:col-span-2 rounded-lg bg-zinc-950 border border-white/15 px-3 py-2 text-xs text-white" />
+
+            <div class="sm:col-span-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-zinc-950/70 border border-white/10 rounded-lg p-3">
+              <div class="space-y-1">
+                <label for="new-parceiro-logo" class="block text-xs font-semibold text-zinc-200">
+                  Logo do parceiro (convertida automaticamente em Base64)
+                </label>
+                <input id="new-parceiro-logo" type="file" accept="image/*" onchange="handleLogoFileChange(event)" class="text-xs text-zinc-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-zinc-800 file:text-white hover:file:bg-zinc-700 cursor-pointer" />
+              </div>
+              <div class="flex items-center gap-3">
+                <img id="new-parceiro-logo-preview" src="" alt="Prévia da logo" class="hidden w-12 h-12 rounded-full object-cover border border-white/20 bg-white" />
+                <button type="button" onclick="clearLogoDraft()" id="clear-logo-btn" class="hidden text-xs text-red-400 hover:underline cursor-pointer">
+                  Remover logo
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <label class="text-xs text-zinc-400">Cor da sigla (se sem logo):</label>
+              <select id="new-parceiro-cor" class="rounded-lg bg-zinc-950 border border-white/15 px-2.5 py-1.5 text-xs text-white">
+                <option value="#e11d2e">Vermelho</option>
+                <option value="#16a34a">Verde</option>
+                <option value="#18181b">Preto</option>
+                <option value="#b45309">Marrom/Âmbar</option>
+                <option value="#2563eb">Azul</option>
+              </select>
+            </div>
+            <button type="submit" class="bg-[#16a34a] hover:bg-[#15803d] text-white font-bold text-xs py-2 px-4 rounded-lg transition cursor-pointer">
+              + Adicionar Parceiro
+            </button>
+          </form>
+
+          <div id="admin-parceiros-list" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- Aba Top Vídeos -->
+        <div id="admin-tab-videos" class="hidden space-y-5">
+          <form onsubmit="addVideo(event)" class="bg-zinc-900 border border-white/10 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="sm:col-span-2 text-xs font-bold text-brandGold uppercase">Adicionar vídeo em Top Vídeos</div>
+            <input id="new-video-titulo" type="text" required placeholder="Título do vídeo" class="rounded-lg bg-zinc-950 border border-white/15 px-3 py-2 text-xs text-white" />
+            <input id="new-video-yt" type="text" required placeholder="ID ou URL do YouTube (ex.: dQw4w9WgXcQ)" class="rounded-lg bg-zinc-950 border border-white/15 px-3 py-2 text-xs text-white" />
+            <input id="new-video-desc" type="text" required placeholder="Descrição breve do vídeo" class="sm:col-span-2 rounded-lg bg-zinc-950 border border-white/15 px-3 py-2 text-xs text-white" />
+            <button type="submit" class="sm:col-span-2 bg-brandRed hover:bg-brandRedDark text-white font-bold text-xs py-2 px-4 rounded-lg transition cursor-pointer">
+              + Adicionar Vídeo
+            </button>
+          </form>
+
+          <div id="admin-videos-list" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- Aba No Ar Agora -->
+        <div id="admin-tab-noar" class="hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-zinc-900 border border-white/10 rounded-xl p-3.5">
+            <div class="text-xs text-zinc-300">
+              Modo atual: <strong id="noar-mode-label" class="text-white">Automático pela grade de Pindaí</strong>
+            </div>
+            <button type="button" onclick="enableAutoGradeSync()" class="bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-xs px-3.5 py-2 rounded-lg transition cursor-pointer">
+              Sincronizar automático com a grade
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Programa no ar</label>
+              <input id="edit-noar-titulo" type="text" class="w-full rounded-lg bg-zinc-900 border border-white/15 px-3 py-2 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Apresentador e horário</label>
+              <input id="edit-noar-host" type="text" class="w-full rounded-lg bg-zinc-900 border border-white/15 px-3 py-2 text-xs text-white" />
+            </div>
+          </div>
+          <button type="button" onclick="saveNoArNow()" class="bg-brandRed hover:bg-brandRedDark text-white font-bold text-xs px-5 py-2.5 rounded-lg transition cursor-pointer">
+            Salvar programa no ar manualmente
+          </button>
+        </div>
+
+        <!-- Aba Segurança / Trocar Senha -->
+        <div id="admin-tab-seguranca" class="hidden space-y-4">
+          <div class="bg-zinc-900 border border-white/10 rounded-xl p-4 space-y-3">
+            <div class="text-xs font-bold text-brandGold uppercase">Alterar senha do Painel Admin</div>
+            <p class="text-xs text-zinc-400">
+              A senha fica armazenada apenas como hash SHA-256 no navegador e incluída na exportação do <strong>index.html</strong>. Após alterar, clique em <strong>Gerar index.html (GitHub)</strong> para manter a nova senha no arquivo publicado.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-zinc-400 mb-1">Nova senha (mínimo 6 caracteres)</label>
+                <input id="new-admin-pass" type="password" autocomplete="new-password" placeholder="Digite a nova senha" class="w-full rounded-lg bg-zinc-950 border border-white/15 px-3 py-2 text-xs text-white" />
+              </div>
+              <div>
+                <label class="block text-xs text-zinc-400 mb-1">Confirmar nova senha</label>
+                <input id="confirm-admin-pass" type="password" autocomplete="new-password" placeholder="Repita a nova senha" class="w-full rounded-lg bg-zinc-950 border border-white/15 px-3 py-2 text-xs text-white" />
+              </div>
+            </div>
+            <div class="flex items-center gap-3 pt-1">
+              <button type="button" onclick="changeAdminPassword()" class="bg-brandRed hover:bg-brandRedDark text-white font-bold text-xs px-5 py-2.5 rounded-lg transition cursor-pointer">
+                Salvar nova senha
+              </button>
+              <span id="pass-change-feedback" class="text-xs text-emerald-400"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Aba Gerar index.html para GitHub -->
+        <div id="admin-tab-exportar" class="hidden space-y-4">
+          <div class="bg-zinc-900 border border-white/10 rounded-xl p-5 space-y-3">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-brandGold">
+              Exportar para GitHub
+            </div>
+            <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+              Gera um arquivo <code class="text-white bg-zinc-950 px-1.5 py-0.5 rounded">index.html</code> completo já com todos os parceiros, logos em <strong>Base64</strong>, grade conectada ao AO VIVO, hash da sua senha atual e configurações salvas. Basta baixar e enviar para o seu repositório no GitHub.
+            </p>
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <button type="button" onclick="downloadUpdatedIndexHtml()" class="bg-[#16a34a] hover:bg-[#15803d] text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl transition cursor-pointer">
+                ⬇ Baixar index.html atualizado
+              </button>
+              <span id="export-status-msg" class="text-xs text-emerald-400"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ÁUDIO DA RÁDIO -->
+  <audio id="radio-audio" preload="none"></audio>
 
   <script>
-    window.__PINDAI_FM_DATA__ = ${safePayload};
-  <\/script>
-  <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"><\/script>
-  <script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"><\/script>
-  <script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"><\/script>
+    const STORAGE_KEY = 'pindai_fm_site_v3';
 
-  <script type="text/babel">
-${safeAppScript}
-  <\/script>
-</body>
-</html>`;
+    async function sha256Hex(text) {
+      const data = new TextEncoder().encode(text);
+      const digest = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(digest))
+        .map((b) => b.toString(16).padStart(2, '0'))
+        .join('');
     }
 
-    function App() {
-      const initialSnap = getEmbeddedSnapshot();
-      const [mode, setMode] = useState("site");
-      const [adminUnlocked, setAdminUnlocked] = useState(() => {
-        try {
-          return sessionStorage.getItem(ADMIN_AUTH_KEY) === "1";
-        } catch {
-          return false;
+    function randomSalt() {
+      const arr = new Uint8Array(8);
+      crypto.getRandomValues(arr);
+      return Array.from(arr, (b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    const DEFAULT_STATE = {
+      auth: {
+        salt: 'pindai_fm_salt_2026',
+        hash: '11064646a6f39f238e68b12826c5185db420322d098613ef2e81f4742830082a'
+      },
+      autoSyncGrade: true,
+      noAr: {
+        titulo: 'Tarde mais que demais',
+        host: 'com Jhone Silva • 15:00–17:00'
+      },
+      streamSources: {
+        principal: { label: 'Principal', url: 'https://stm19.voxhd.com.br:12120/stream//' },
+        zeno: { label: 'Zeno • Plano B', url: 'https://stream.zeno.fm/bwwwc9r9jogvv' },
+        mytuner: { label: 'MyTuner', url: 'https://stm19.voxhd.com.br:12120/stream//' }
+      },
+      ultimasTocadas: [
+        { pos: '01', sigla: 'CN', titulo: 'Chuva no Sertão', artista: 'Forró da Roça' },
+        { pos: '02', sigla: 'ED', titulo: 'Estrada de Pindaí', artista: 'Lúcia do Acordeon' },
+        { pos: '03', sigla: 'ND', titulo: 'Noite de São João', artista: 'Banda Sertão Vivo' },
+        { pos: '04', sigla: 'LD', titulo: 'Luz da Manhã', artista: 'Vozes do Vale' }
+      ],
+      grade: [
+        { hora: '05:00 – 07:00 • Manhã', startMin: 300, endMin: 420, nome: 'Bau Sertanejo', locutor: 'com Cleber Sales' },
+        { hora: '07:00 – 08:00 • Manhã', startMin: 420, endMin: 480, nome: 'Café com Jornal', locutor: 'com Eduardo Fornaro' },
+        { hora: '08:00 – 10:00 • Manhã', startMin: 480, endMin: 600, nome: 'Show da Manhã', locutor: 'com Nilton' },
+        { hora: '10:00 – 12:00 • Manhã', startMin: 600, endMin: 720, nome: 'Manhã mais que demais', locutor: 'com Cleber Salles' },
+        { hora: '12:00 – 13:00 • Tarde', startMin: 720, endMin: 780, nome: 'Deus e Vida', locutor: 'com Pastor Nozinho' },
+        { hora: '13:00 – 15:00 • Tarde', startMin: 780, endMin: 900, nome: 'Show da tarde', locutor: 'Locutor Virtual' },
+        { hora: '15:00 – 17:00 • Tarde', startMin: 900, endMin: 1020, nome: 'Tarde mais que demais', locutor: 'com Jhone Silva' },
+        { hora: '17:00 – 18:00 • Noite', startMin: 1020, endMin: 1080, nome: 'Fim de tarde', locutor: 'com Ramos Neto' },
+        { hora: '18:00 – 19:00 • Noite', startMin: 1080, endMin: 1140, nome: 'Forró Mania', locutor: 'com Patricia Vieira' },
+        { hora: '19:00 – 20:00 • Noite', startMin: 1140, endMin: 1200, nome: 'Top Mundo', locutor: 'Locutor Virtual' },
+        { hora: '20:00 – 21:00 • Noite', startMin: 1200, endMin: 1260, nome: 'Manda Zap', locutor: 'com Ricardo Oliveira' },
+        { hora: '21:00 – 23:59 • Noite', startMin: 1260, endMin: 1440, nome: 'Love Music', locutor: 'Locutora Virtual' },
+        { hora: '00:00 – 05:00 • Madrugada', startMin: 0, endMin: 300, nome: 'Madrugada Top', locutor: 'Locutor Virtual' }
+      ],
+      equipe: [
+        { sigla: 'CS', nome: 'Cleber Sales', programa: 'Bau Sertanejo', horario: '05:00–07:00' },
+        { sigla: 'EF', nome: 'Eduardo Fornaro', programa: 'Café com Jornal', horario: '07:00–08:00' },
+        { sigla: 'NL', nome: 'Nilton', programa: 'Show da Manhã', horario: '08:00–10:00' },
+        { sigla: 'CS', nome: 'Cleber Salles', programa: 'Manhã mais que demais', horario: '10:00–12:00' },
+        { sigla: 'PN', nome: 'Pastor Nozinho', programa: 'Deus e Vida', horario: '12:00–13:00' },
+        { sigla: 'LV', nome: 'Locutor Virtual', programa: 'Show da tarde', horario: '13:00–15:00' },
+        { sigla: 'JS', nome: 'Jhone Silva', programa: 'Tarde mais que demais', horario: '15:00–17:00' },
+        { sigla: 'RN', nome: 'Ramos Neto', programa: 'Fim de tarde', horario: '17:00–18:00' },
+        { sigla: 'PV', nome: 'Patricia Vieira', programa: 'Forró Mania', horario: '18:00–19:00' },
+        { sigla: 'LV', nome: 'Locutor Virtual', programa: 'Top Mundo', horario: '19:00–20:00' },
+        { sigla: 'RO', nome: 'Ricardo Oliveira', programa: 'Manda Zap', horario: '20:00–21:00' },
+        { sigla: 'LV', nome: 'Locutora Virtual', programa: 'Love Music', horario: '21:00–23:59' },
+        { sigla: 'LV', nome: 'Locutor Virtual', programa: 'Madrugada Top', horario: '00:00–05:00' }
+      ],
+      parceiros: [
+        {
+          id: 'p1',
+          sigla: 'ME',
+          cor: '#e11d2e',
+          logoBase64: '',
+          nome: 'Mercado Exemplo',
+          subtitulo: 'PARCEIRO DA RÁDIO',
+          descricao: 'Tudo para sua casa, com preço bom e atendimento da nossa gente.',
+          whatsapp: '5577991571909'
+        },
+        {
+          id: 'p2',
+          sigla: 'FE',
+          cor: '#16a34a',
+          logoBase64: '',
+          nome: 'Farmácia Exemplo',
+          subtitulo: 'PARCEIRO DA RÁDIO',
+          descricao: 'Cuidado e atenção para sua família, bem no centro de Pindaí.',
+          whatsapp: '5577991571909'
+        },
+        {
+          id: 'p3',
+          sigla: 'LE',
+          cor: '#18181b',
+          logoBase64: '',
+          nome: 'Loja Exemplo',
+          subtitulo: 'PARCEIRO DA RÁDIO',
+          descricao: 'Moda, casa e novidades para toda a família.',
+          whatsapp: '5577991571909'
+        },
+        {
+          id: 'p4',
+          sigla: 'LE',
+          cor: '#b45309',
+          logoBase64: '',
+          nome: 'Lanchonete Exemplo',
+          subtitulo: 'PARCEIRO DA RÁDIO',
+          descricao: 'Lanche fresquinho, suco gelado e aquele bate-papo bom.',
+          whatsapp: '5577991571909'
         }
+      ],
+      videos: [
+        {
+          id: 'v1',
+          badge: 'VÍDEO 1',
+          titulo: 'Festa do Padroeiro agita o centro de Pindaí',
+          descricao: 'Shows, feira e muita música na praça principal.',
+          ytId: 'jfKfPfyJRdk'
+        },
+        {
+          id: 'v2',
+          badge: 'VÍDEO 2',
+          titulo: 'Feira livre: o sabor e a conversa do sábado',
+          descricao: 'Produtores locais mostram o melhor da agricultura familiar.',
+          ytId: '5qap5aO4i9A'
+        },
+        {
+          id: 'v3',
+          badge: 'VÍDEO 3',
+          titulo: 'Pôr do sol no sertão visto de Pindaí',
+          descricao: 'Imagens da paisagem que é cartão-postal da nossa terra.',
+          ytId: 'lTRiuFIWV54'
+        }
+      ],
+      noticias: [
+        {
+          iniciais: 'FD',
+          tag: 'Hoje em Pindaí',
+          titulo: 'Festa da cidade reúne famílias na praça central',
+          resumo: 'A programação contou com shows, barracas de comidas típicas e apresentações culturais. A organização agradeceu a presença de moradores e visitantes.'
+        },
+        {
+          iniciais: 'FD',
+          tag: 'Nesta semana',
+          titulo: 'Feira do produtor fortalece a economia local',
+          resumo: 'Agricultores da região levaram frutas, verduras, queijos e artesanato. A feira acontece todos os sábados e já virou ponto de encontro.'
+        },
+        {
+          iniciais: 'CA',
+          tag: 'No sertão baiano',
+          titulo: 'Chuva anima quem vive do campo',
+          resumo: 'A chuva chegou em boa hora para o plantio e renovou a esperança de quem vive da terra. Produtores comemoram e já planejam a próxima colheita.'
+        }
+      ],
+      topMusicas: [
+        { pos: '01', sigla: 'CN', titulo: 'Chuva no Sertão', artista: 'Forró da Roça' },
+        { pos: '02', sigla: 'ED', titulo: 'Estrada de Pindaí', artista: 'Lúcia do Acordeon' },
+        { pos: '03', sigla: 'ND', titulo: 'Noite de São João', artista: 'Banda Sertão Vivo' },
+        { pos: '04', sigla: 'LD', titulo: 'Luz da Manhã', artista: 'Vozes do Vale' }
+      ]
+    };
+
+    function mergeState(base, incoming) {
+      return {
+        ...base,
+        ...incoming,
+        auth: { ...base.auth, ...(incoming && incoming.auth ? incoming.auth : {}) },
+        noAr: { ...base.noAr, ...(incoming && incoming.noAr ? incoming.noAr : {}) },
+        streamSources: { ...base.streamSources, ...(incoming && incoming.streamSources ? incoming.streamSources : {}) }
+      };
+    }
+
+    function loadState() {
+      const fresh = structuredClone(DEFAULT_STATE);
+      if (window.__PINDAI_EMBEDDED_STATE__) {
+        return mergeState(fresh, window.__PINDAI_EMBEDDED_STATE__);
+      }
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return fresh;
+        return mergeState(fresh, JSON.parse(raw));
+      } catch {
+        return fresh;
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    let state = loadState();
+    let draftLogoBase64 = '';
+    let isPlaying = false;
+    let currentSourceKey = 'principal';
+    let gradeIndex = 0;
+    let equipeIndex = 0;
+    let parceiroIndex = 0;
+    let adminAuthenticated = false;
+    const likedSongs = new Set();
+
+    function formatPhoneDisplay(raw) {
+      const digits = String(raw || '').replace(/\D/g, '');
+      const local = digits.startsWith('55') && digits.length > 11 ? digits.slice(2) : digits;
+      if (local.length === 11) {
+        return `(${local.slice(0, 2)}) ${local.slice(2, 7)}-${local.slice(7)}`;
+      }
+      if (local.length === 10) {
+        return `(${local.slice(0, 2)}) ${local.slice(2, 6)}-${local.slice(6)}`;
+      }
+      return raw || '';
+    }
+
+    function getBahiaMinutes() {
+      const now = new Date();
+      const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'America/Bahia',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      }).formatToParts(now);
+      const hh = Number(parts.find((p) => p.type === 'hour')?.value || 0);
+      const mm = Number(parts.find((p) => p.type === 'minute')?.value || 0);
+      const label = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+      return { minutes: hh * 60 + mm, label };
+    }
+
+    function findActiveShowForMinutes(mins) {
+      for (const item of state.grade) {
+        const s = typeof item.startMin === 'number' ? item.startMin : 0;
+        const e = typeof item.endMin === 'number' ? item.endMin : 1440;
+        if (s < e) {
+          if (mins >= s && mins < e) return item;
+        } else {
+          if (mins >= s || mins < e) return item;
+        }
+      }
+      return state.grade[0] || null;
+    }
+
+    function formatShortRange(horaText) {
+      const match = String(horaText || '').match(/(\d{2}:\d{2})\s*[–-]\s*(\d{2}:\d{2})/);
+      return match ? `${match[1]}–${match[2]}` : horaText;
+    }
+
+    function syncShowWithGrade(forceRender = false) {
+      const { minutes, label } = getBahiaMinutes();
+      const clockEl = document.getElementById('pindai-clock');
+      if (clockEl) clockEl.textContent = label;
+
+      if (state.autoSyncGrade) {
+        const active = findActiveShowForMinutes(minutes);
+        if (active) {
+          const faixa = formatShortRange(active.hora);
+          const loc = active.locutor.startsWith('com ') ? active.locutor : `com ${active.locutor}`;
+          state.noAr = {
+            titulo: active.nome,
+            host: `${loc} • ${faixa}`
+          };
+        }
+      }
+      if (forceRender) renderHeroAndStats();
+    }
+
+    const audioEl = document.getElementById('radio-audio');
+    audioEl.volume = 0.8;
+
+    function updatePlayerUI() {
+      const playSvg = '<path d="M8 5v14l11-7z" />';
+      const pauseSvg = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />';
+      document.getElementById('hero-play-icon').innerHTML = isPlaying ? pauseSvg : playSvg;
+      document.getElementById('card-play-icon').innerHTML = isPlaying ? pauseSvg : playSvg;
+      document.getElementById('hero-play-label').textContent = isPlaying ? 'Pausar ao vivo' : 'Ouvir agora';
+      document.getElementById('player-status-caption').textContent = isPlaying
+        ? `Transmitindo "${state.noAr.titulo}" (${state.streamSources[currentSourceKey].label}) — Rádio Pindaí FM.`
+        : 'Pronto para tocar. Aperte o play.';
+
+      document.querySelectorAll('.eq-bar').forEach((bar) => {
+        bar.style.animationPlayState = isPlaying ? 'running' : 'paused';
       });
-      const [passwordInput, setPasswordInput] = useState("");
-      const [authError, setAuthError] = useState("");
+    }
 
-      const [tab, setTab] = useState("streamings");
-      const [settings, setSettings] = useState(() =>
-        initialSnap?.settings ? { ...DEFAULT_SETTINGS, ...initialSnap.settings } : DEFAULT_SETTINGS
-      );
-      const [settingsId, setSettingsId] = useState(null);
-      const [draftSettings, setDraftSettings] = useState(() =>
-        initialSnap?.settings ? { ...DEFAULT_SETTINGS, ...initialSnap.settings } : DEFAULT_SETTINGS
+    function togglePlay() {
+      syncShowWithGrade(true);
+      const src = state.streamSources[currentSourceKey].url;
+      if (!isPlaying) {
+        audioEl.src = src;
+        audioEl.play().catch(() => {});
+        isPlaying = true;
+      } else {
+        audioEl.pause();
+        isPlaying = false;
+      }
+      updatePlayerUI();
+    }
+
+    function scrollToPlayerAndPlay() {
+      syncShowWithGrade(true);
+      document.getElementById('player-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (!isPlaying) togglePlay();
+    }
+
+    function setVolume(val) {
+      const num = Number(val);
+      audioEl.volume = num / 100;
+      document.getElementById('vol-label').textContent = `${num}%`;
+    }
+
+    function toggleMute() {
+      const slider = document.getElementById('vol-slider');
+      if (audioEl.volume > 0) {
+        slider.dataset.prevVol = slider.value;
+        slider.value = 0;
+        setVolume(0);
+      } else {
+        const prev = slider.dataset.prevVol || 80;
+        slider.value = prev;
+        setVolume(prev);
+      }
+    }
+
+    function selectStreamSource(key) {
+      currentSourceKey = key;
+      document.querySelectorAll('.stream-btn').forEach((btn) => {
+        const active = btn.dataset.source === key;
+        btn.className = active
+          ? 'stream-btn py-2 px-2.5 rounded-xl text-xs font-bold border border-zinc-900 bg-zinc-900 text-white transition cursor-pointer'
+          : 'stream-btn py-2 px-2.5 rounded-xl text-xs font-bold border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 transition cursor-pointer';
+      });
+      document.getElementById('stream-url-display').textContent =
+        `Fonte atual: ${state.streamSources[key].url}`;
+      if (isPlaying) {
+        audioEl.src = state.streamSources[key].url;
+        audioEl.play().catch(() => {});
+      }
+    }
+
+    function reloadStream() {
+      syncShowWithGrade(true);
+      audioEl.src = state.streamSources[currentSourceKey].url;
+      audioEl.load();
+      audioEl.play().catch(() => {});
+      isPlaying = true;
+      updatePlayerUI();
+    }
+
+    function renderHeroAndStats() {
+      document.getElementById('hero-show-title').textContent = state.noAr.titulo;
+      document.getElementById('hero-show-host').textContent = state.noAr.host;
+      document.getElementById('banner-show-title').textContent = state.noAr.titulo;
+      document.getElementById('banner-show-host').textContent = state.noAr.host;
+
+      document.getElementById('stat-grade').textContent = state.grade.length;
+      document.getElementById('stat-equipe').textContent = state.equipe.length;
+      document.getElementById('stat-videos').textContent = state.videos.length;
+      document.getElementById('stat-noticias').textContent = state.noticias.length;
+
+      const modeLabel = document.getElementById('noar-mode-label');
+      if (modeLabel) {
+        modeLabel.textContent = state.autoSyncGrade
+          ? 'Automático pela grade de Pindaí'
+          : 'Manual (fixado no painel)';
+      }
+    }
+
+    function renderUltimasTocadas() {
+      const container = document.getElementById('ultimas-tocadas-list');
+      container.innerHTML = state.ultimasTocadas.map((m) => `
+        <div class="px-5 py-4 flex items-center justify-between gap-4 hover:bg-white/[0.03] transition">
+          <div class="flex items-center gap-4 min-w-0">
+            <span class="text-lg font-black text-zinc-500 w-6 shrink-0">${m.pos}</span>
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-brandRed to-[#7f0d17] flex items-center justify-center font-black text-xs text-white shrink-0">
+              ${m.sigla}
+            </div>
+            <div class="min-w-0">
+              <div class="font-bold text-sm sm:text-base text-white truncate">${m.titulo}</div>
+              <div class="text-xs text-zinc-400 truncate">${m.artista}</div>
+            </div>
+          </div>
+          <button type="button" onclick="scrollToPlayerAndPlay()" aria-label="Ouvir ${m.titulo}" class="w-10 h-10 rounded-full bg-white text-zinc-950 hover:bg-zinc-200 flex items-center justify-center shrink-0 transition cursor-pointer">
+            <svg class="w-4 h-4 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function scrollTrackToIndex(trackEl, idx) {
+      if (!trackEl || !trackEl.children[idx]) return;
+      const child = trackEl.children[idx];
+      trackEl.scrollTo({ left: child.offsetLeft - trackEl.offsetLeft, behavior: 'smooth' });
+    }
+
+    function renderGradeCarousel() {
+      const total = state.grade.length;
+      if (!total) return;
+      gradeIndex = ((gradeIndex % total) + total) % total;
+
+      const track = document.getElementById('grade-carousel');
+      track.innerHTML = state.grade.map((item) => `
+        <div class="snap-start shrink-0 w-full sm:w-[calc(50%-0.5rem)] lg:w-[calc(33.333%-0.67rem)] bg-brandCard border border-white/10 rounded-2xl p-5 space-y-3 min-h-[126px] flex flex-col justify-between">
+          <span class="inline-flex items-center gap-1.5 bg-white/10 text-zinc-200 text-[11px] font-bold px-2.5 py-1 rounded-md w-fit">
+            🕒 ${item.hora}
+          </span>
+          <div>
+            <div class="font-extrabold text-base text-white">${item.nome}</div>
+            <div class="text-xs text-zinc-400 mt-0.5">${item.locutor}</div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('grade-dots').innerHTML = state.grade.map((_, idx) => `
+        <button type="button" onclick="goToGradeItem(${idx})" aria-label="Ir para programa ${idx + 1}" class="h-2 rounded-full transition cursor-pointer ${idx === gradeIndex ? 'w-5 bg-brandRed' : 'w-2 bg-zinc-700 hover:bg-zinc-500'}"></button>
+      `).join('');
+
+      document.getElementById('grade-counter').textContent = `${gradeIndex + 1} de ${total}`;
+      scrollTrackToIndex(track, gradeIndex);
+    }
+
+    function goToGradeItem(idx) { gradeIndex = idx; renderGradeCarousel(); }
+    function prevGradePage() { gradeIndex--; renderGradeCarousel(); }
+    function nextGradePage() { gradeIndex++; renderGradeCarousel(); }
+
+    function renderEquipeCarousel() {
+      const total = state.equipe.length;
+      if (!total) return;
+      equipeIndex = ((equipeIndex % total) + total) % total;
+
+      const track = document.getElementById('equipe-carousel');
+      track.innerHTML = state.equipe.map((membro) => `
+        <div class="snap-start shrink-0 w-full sm:w-[calc(50%-0.5rem)] lg:w-[calc(33.333%-0.67rem)] bg-brandCard border border-white/10 rounded-2xl p-5 flex items-center gap-4">
+          <div class="w-12 h-12 rounded-full bg-brandRed text-white font-black text-sm flex items-center justify-center shrink-0">
+            ${membro.sigla}
+          </div>
+          <div class="min-w-0">
+            <div class="font-bold text-sm sm:text-base text-white truncate">${membro.nome}</div>
+            <div class="text-xs font-bold text-brandGold truncate">${membro.programa}</div>
+            <div class="text-xs text-zinc-400 mt-0.5">${membro.horario}</div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('equipe-dots').innerHTML = state.equipe.map((_, idx) => `
+        <button type="button" onclick="goToEquipeItem(${idx})" aria-label="Ir para membro ${idx + 1}" class="h-2 rounded-full transition cursor-pointer ${idx === equipeIndex ? 'w-5 bg-brandRed' : 'w-2 bg-zinc-700 hover:bg-zinc-500'}"></button>
+      `).join('');
+
+      document.getElementById('equipe-counter').textContent = `${equipeIndex + 1} de ${total}`;
+      scrollTrackToIndex(track, equipeIndex);
+    }
+
+    function goToEquipeItem(idx) { equipeIndex = idx; renderEquipeCarousel(); }
+    function prevEquipePage() { equipeIndex--; renderEquipeCarousel(); }
+    function nextEquipePage() { equipeIndex++; renderEquipeCarousel(); }
+
+    function renderParceirosCarousel() {
+      const total = state.parceiros.length;
+      const track = document.getElementById('parceiros-carousel');
+      if (!total) {
+        track.innerHTML = '<div class="text-sm text-zinc-600 py-4">Nenhum parceiro cadastrado no momento.</div>';
+        document.getElementById('parceiros-dots').innerHTML = '';
+        document.getElementById('parceiros-counter').textContent = '0 de 0';
+        return;
+      }
+
+      parceiroIndex = ((parceiroIndex % total) + total) % total;
+
+      track.innerHTML = state.parceiros.map((p) => {
+        const avatarHtml = p.logoBase64
+          ? `<img src="${p.logoBase64}" alt="Logo ${p.nome}" class="w-12 h-12 rounded-full object-cover border border-zinc-200 bg-white shrink-0" />`
+          : `<div class="w-12 h-12 rounded-full text-white font-black text-sm flex items-center justify-center shrink-0" style="background-color: ${p.cor || '#e11d2e'};">${p.sigla}</div>`;
+
+        const phoneFormatted = formatPhoneDisplay(p.whatsapp);
+        const cleanDigits = String(p.whatsapp || '').replace(/\D/g, '') || '5577991571909';
+
+        return `
+          <div class="snap-start shrink-0 w-full sm:w-[calc(50%-0.625rem)] lg:w-[calc(25%-0.94rem)] bg-white rounded-2xl p-6 border border-zinc-200/80 shadow-sm flex flex-col justify-between gap-5">
+            <div class="space-y-3">
+              <div class="flex items-center gap-3.5">
+                ${avatarHtml}
+                <div class="min-w-0">
+                  <div class="font-extrabold text-base text-zinc-950 leading-snug truncate">${p.nome}</div>
+                  <div class="text-[10px] font-extrabold tracking-wider text-brandRed uppercase">${p.subtitulo || 'PARCEIRO DA RÁDIO'}</div>
+                  ${phoneFormatted ? `<div class="text-[11px] font-bold text-zinc-600 mt-0.5">${phoneFormatted}</div>` : ''}
+                </div>
+              </div>
+              <p class="text-xs sm:text-sm text-zinc-600 leading-relaxed">
+                ${p.descricao}
+              </p>
+            </div>
+            <a href="https://wa.me/${cleanDigits}?text=${encodeURIComponent('Olá ' + p.nome + ', vi seu anúncio na Rádio Pindaí FM!')}" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white font-bold text-xs inline-flex items-center justify-center gap-2 transition">
+              <span>💬</span>
+              Chamar no WhatsApp
+            </a>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('parceiros-dots').innerHTML = state.parceiros.map((_, idx) => `
+        <button type="button" onclick="goToParceiroItem(${idx})" aria-label="Ir para parceiro ${idx + 1}" class="h-2.5 rounded-full transition cursor-pointer ${idx === parceiroIndex ? 'w-6 bg-brandRed' : 'w-2.5 bg-zinc-400 hover:bg-zinc-600'}"></button>
+      `).join('');
+
+      document.getElementById('parceiros-counter').textContent = `${parceiroIndex + 1} de ${total}`;
+      scrollTrackToIndex(track, parceiroIndex);
+    }
+
+    function goToParceiroItem(idx) { parceiroIndex = idx; renderParceirosCarousel(); }
+    function prevParceiroSlide() { parceiroIndex--; renderParceirosCarousel(); }
+    function nextParceiroSlide() { parceiroIndex++; renderParceirosCarousel(); }
+
+    function renderTopVideos() {
+      document.getElementById('top-videos-grid').innerHTML = state.videos.map((v, i) => `
+        <article class="bg-white rounded-2xl overflow-hidden border border-zinc-200/80 shadow-sm flex flex-col justify-between">
+          <div>
+            <button type="button" onclick="openVideoModal('${v.id}')" class="relative w-full aspect-video bg-gradient-to-b from-brandRed via-[#7a0e19] to-[#111114] p-4 flex flex-col justify-between text-left group cursor-pointer">
+              <span class="bg-black/45 text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-md w-fit">
+                ${v.badge || 'VÍDEO ' + (i + 1)}
+              </span>
+
+              <div class="mx-auto w-14 h-14 rounded-full bg-white text-zinc-950 flex items-center justify-center shadow-lg group-hover:scale-105 transition">
+                <svg class="w-6 h-6 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+              </div>
+
+              <div class="flex justify-end">
+                <span class="bg-black/60 text-white text-[10px] font-semibold px-2 py-0.5 rounded">
+                  YouTube
+                </span>
+              </div>
+            </button>
+
+            <div class="p-5 space-y-2">
+              <h3 class="font-extrabold text-lg text-zinc-950 leading-snug">${v.titulo}</h3>
+              <p class="text-xs sm:text-sm text-zinc-500 leading-relaxed">${v.descricao}</p>
+            </div>
+          </div>
+
+          <div class="px-5 pb-5">
+            <button type="button" onclick="openVideoModal('${v.id}')" class="text-xs font-bold text-brandRed hover:underline inline-flex items-center gap-1 cursor-pointer">
+              Assistir &rsaquo;
+            </button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function extractYoutubeId(input) {
+      if (!input) return 'jfKfPfyJRdk';
+      const match = input.match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{6,})/);
+      return match ? match[1] : input.trim();
+    }
+
+    function openVideoModal(id) {
+      const vid = state.videos.find((x) => x.id === id);
+      if (!vid) return;
+      const ytId = extractYoutubeId(vid.ytId);
+      document.getElementById('video-modal-badge').textContent = vid.badge || 'VÍDEO';
+      document.getElementById('video-modal-title').textContent = vid.titulo;
+      document.getElementById('video-modal-desc').textContent = vid.descricao;
+      document.getElementById('video-modal-iframe').src = `https://www.youtube.com/embed/${ytId}?autoplay=1`;
+      document.getElementById('video-modal-yt-link').href = `https://www.youtube.com/watch?v=${ytId}`;
+      const modal = document.getElementById('video-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeVideoModal() {
+      const modal = document.getElementById('video-modal');
+      document.getElementById('video-modal-iframe').src = '';
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderNoticias() {
+      document.getElementById('noticias-grid').innerHTML = state.noticias.map((n) => `
+        <article class="bg-brandCard border border-white/10 rounded-2xl overflow-hidden flex flex-col">
+          <div class="h-36 bg-gradient-to-b from-brandRed to-[#4a0b12] p-4 flex items-start justify-between">
+            <span class="text-2xl font-black text-white/95 tracking-tight">${n.iniciais}</span>
+            <span class="bg-black/40 text-white text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-md">
+              Pindaí
+            </span>
+          </div>
+          <div class="p-5 space-y-2.5 flex-1">
+            <div class="text-xs font-bold text-brandGold">${n.tag}</div>
+            <h3 class="font-extrabold text-lg text-white leading-snug">${n.titulo}</h3>
+            <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">${n.resumo}</p>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function toggleLikeSong(pos) {
+      if (likedSongs.has(pos)) likedSongs.delete(pos);
+      else likedSongs.add(pos);
+      renderTopMusicas();
+    }
+
+    function renderTopMusicas() {
+      document.getElementById('top-musicas-list').innerHTML = state.topMusicas.map((m) => {
+        const liked = likedSongs.has(m.pos);
+        return `
+          <div class="px-5 py-4 flex items-center justify-between gap-4 hover:bg-white/[0.03] transition">
+            <div class="flex items-center gap-4 min-w-0">
+              <span class="text-lg font-black text-zinc-500 w-6 shrink-0">${m.pos}</span>
+              <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-brandRed to-[#7f0d17] flex items-center justify-center font-black text-xs text-white shrink-0">
+                ${m.sigla}
+              </div>
+              <div class="min-w-0">
+                <div class="font-bold text-sm sm:text-base text-white truncate">${m.titulo}</div>
+                <div class="text-xs text-zinc-400 truncate">${m.artista}</div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2.5 shrink-0">
+              <button type="button" onclick="toggleLikeSong('${m.pos}')" aria-label="Curtir ${m.titulo}" class="w-9 h-9 rounded-full hover:bg-white/10 flex items-center justify-center transition cursor-pointer ${liked ? 'text-brandRed' : 'text-zinc-400'}">
+                ${liked ? '♥' : '♡'}
+              </button>
+              <button type="button" onclick="scrollToPlayerAndPlay()" aria-label="Reproduzir ${m.titulo}" class="w-10 h-10 rounded-full bg-white text-zinc-950 hover:bg-zinc-200 flex items-center justify-center transition cursor-pointer">
+                <svg class="w-4 h-4 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleLogoFileChange(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        draftLogoBase64 = String(reader.result || '');
+        const preview = document.getElementById('new-parceiro-logo-preview');
+        const clearBtn = document.getElementById('clear-logo-btn');
+        preview.src = draftLogoBase64;
+        preview.classList.remove('hidden');
+        clearBtn.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearLogoDraft() {
+      draftLogoBase64 = '';
+      const input = document.getElementById('new-parceiro-logo');
+      const preview = document.getElementById('new-parceiro-logo-preview');
+      const clearBtn = document.getElementById('clear-logo-btn');
+      if (input) input.value = '';
+      preview.src = '';
+      preview.classList.add('hidden');
+      clearBtn.classList.add('hidden');
+    }
+
+    function openAdminModal() {
+      const modal = document.getElementById('admin-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (adminAuthenticated) {
+        showDashboard();
+      } else {
+        document.getElementById('admin-login-view').classList.remove('hidden');
+        document.getElementById('admin-dashboard-view').classList.add('hidden');
+        document.getElementById('admin-login-error').classList.add('hidden');
+        document.getElementById('admin-password-input').value = '';
+        setTimeout(() => document.getElementById('admin-password-input').focus(), 50);
+      }
+    }
+
+    function closeAdminModal() {
+      const modal = document.getElementById('admin-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function verifyAdminPassword() {
+      const typed = document.getElementById('admin-password-input').value;
+      const candidateHash = await sha256Hex(`${state.auth.salt}:${typed}`);
+      if (candidateHash === state.auth.hash) {
+        adminAuthenticated = true;
+        showDashboard();
+      } else {
+        document.getElementById('admin-login-error').classList.remove('hidden');
+      }
+    }
+
+    function logoutAdmin() {
+      adminAuthenticated = false;
+      openAdminModal();
+    }
+
+    function showDashboard() {
+      document.getElementById('admin-login-view').classList.add('hidden');
+      document.getElementById('admin-dashboard-view').classList.remove('hidden');
+      document.getElementById('edit-noar-titulo').value = state.noAr.titulo;
+      document.getElementById('edit-noar-host').value = state.noAr.host;
+      document.getElementById('export-status-msg').textContent = '';
+      document.getElementById('pass-change-feedback').textContent = '';
+      renderHeroAndStats();
+      renderAdminLists();
+    }
+
+    function switchAdminTab(tab) {
+      ['parceiros', 'videos', 'noar', 'seguranca', 'exportar'].forEach((t) => {
+        document.getElementById(`admin-tab-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        btn.className = t === tab
+          ? 'admin-tab px-3.5 py-1.5 rounded-lg text-xs font-bold bg-brandRed text-white cursor-pointer'
+          : 'admin-tab px-3.5 py-1.5 rounded-lg text-xs font-bold bg-zinc-900 text-zinc-300 hover:bg-zinc-800 cursor-pointer';
+      });
+    }
+
+    async function changeAdminPassword() {
+      const p1 = document.getElementById('new-admin-pass').value;
+      const p2 = document.getElementById('confirm-admin-pass').value;
+      const fb = document.getElementById('pass-change-feedback');
+      if (p1.length < 6) {
+        fb.className = 'text-xs text-red-400';
+        fb.textContent = 'A nova senha deve ter pelo menos 6 caracteres.';
+        return;
+      }
+      if (p1 !== p2) {
+        fb.className = 'text-xs text-red-400';
+        fb.textContent = 'A confirmação não confere com a nova senha.';
+        return;
+      }
+      const nextSalt = randomSalt();
+      const nextHash = await sha256Hex(`${nextSalt}:${p1}`);
+      state.auth = { salt: nextSalt, hash: nextHash };
+      saveState();
+      document.getElementById('new-admin-pass').value = '';
+      document.getElementById('confirm-admin-pass').value = '';
+      fb.className = 'text-xs text-emerald-400';
+      fb.textContent = 'Senha atualizada! Exporte o index.html para publicar no GitHub.';
+    }
+
+    function renderAdminLists() {
+      document.getElementById('admin-parceiros-list').innerHTML = state.parceiros.map((p) => `
+        <div class="flex items-center justify-between gap-3 bg-zinc-900 border border-white/10 rounded-lg px-3 py-2 text-xs">
+          <div class="flex items-center gap-2.5 min-w-0">
+            ${p.logoBase64
+              ? `<img src="${p.logoBase64}" alt="${p.nome}" class="w-7 h-7 rounded-full object-cover bg-white shrink-0" />`
+              : `<span class="w-7 h-7 rounded-full flex items-center justify-center font-bold text-[10px] text-white shrink-0" style="background:${p.cor || '#e11d2e'}">${p.sigla}</span>`
+            }
+            <div class="truncate">
+              <strong class="text-white">${p.nome}</strong>
+              <span class="text-zinc-400"> • ${formatPhoneDisplay(p.whatsapp)} — ${p.descricao}</span>
+            </div>
+          </div>
+          <button type="button" onclick="removeParceiro('${p.id}')" class="text-red-400 hover:text-red-300 font-bold shrink-0 cursor-pointer">Excluir</button>
+        </div>
+      `).join('');
+
+      document.getElementById('admin-videos-list').innerHTML = state.videos.map((v) => `
+        <div class="flex items-center justify-between gap-3 bg-zinc-900 border border-white/10 rounded-lg px-3 py-2 text-xs">
+          <div class="truncate">
+            <strong class="text-white">${v.titulo}</strong>
+            <span class="text-zinc-400"> (${v.ytId})</span>
+          </div>
+          <button type="button" onclick="removeVideo('${v.id}')" class="text-red-400 hover:text-red-300 font-bold shrink-0 cursor-pointer">Excluir</button>
+        </div>
+      `).join('');
+    }
+
+    function addParceiro(e) {
+      e.preventDefault();
+      const nome = document.getElementById('new-parceiro-nome').value.trim();
+      const whatsapp = document.getElementById('new-parceiro-whatsapp').value.trim().replace(/\D/g, '') || '5577991571909';
+      const descricao = document.getElementById('new-parceiro-desc').value.trim();
+      const cor = document.getElementById('new-parceiro-cor').value;
+      const sigla = nome.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase() || 'PR';
+
+      state.parceiros.push({
+        id: 'p_' + Date.now(),
+        sigla,
+        cor,
+        logoBase64: draftLogoBase64,
+        nome,
+        subtitulo: 'PARCEIRO DA RÁDIO',
+        descricao,
+        whatsapp
+      });
+      saveState();
+      clearLogoDraft();
+      renderParceirosCarousel();
+      renderAdminLists();
+      e.target.reset();
+    }
+
+    function removeParceiro(id) {
+      state.parceiros = state.parceiros.filter((p) => p.id !== id);
+      saveState();
+      renderParceirosCarousel();
+      renderAdminLists();
+    }
+
+    function addVideo(e) {
+      e.preventDefault();
+      const titulo = document.getElementById('new-video-titulo').value.trim();
+      const ytId = extractYoutubeId(document.getElementById('new-video-yt').value.trim());
+      const descricao = document.getElementById('new-video-desc').value.trim();
+      const idx = state.videos.length + 1;
+
+      state.videos.push({
+        id: 'v_' + Date.now(),
+        badge: `VÍDEO ${idx}`,
+        titulo,
+        descricao,
+        ytId
+      });
+      saveState();
+      renderTopVideos();
+      renderHeroAndStats();
+      renderAdminLists();
+      e.target.reset();
+    }
+
+    function removeVideo(id) {
+      state.videos = state.videos.filter((v) => v.id !== id).map((v, idx) => ({
+        ...v,
+        badge: `VÍDEO ${idx + 1}`
+      }));
+      saveState();
+      renderTopVideos();
+      renderHeroAndStats();
+      renderAdminLists();
+    }
+
+    function saveNoArNow() {
+      state.autoSyncGrade = false;
+      state.noAr.titulo = document.getElementById('edit-noar-titulo').value.trim() || state.noAr.titulo;
+      state.noAr.host = document.getElementById('edit-noar-host').value.trim() || state.noAr.host;
+      saveState();
+      renderHeroAndStats();
+    }
+
+    function enableAutoGradeSync() {
+      state.autoSyncGrade = true;
+      syncShowWithGrade(false);
+      document.getElementById('edit-noar-titulo').value = state.noAr.titulo;
+      document.getElementById('edit-noar-host').value = state.noAr.host;
+      saveState();
+      renderHeroAndStats();
+    }
+
+    function resetAllData() {
+      localStorage.removeItem(STORAGE_KEY);
+      window.__PINDAI_EMBEDDED_STATE__ = null;
+      state = structuredClone(DEFAULT_STATE);
+      syncShowWithGrade(false);
+      renderAll();
+      renderAdminLists();
+    }
+
+    function downloadUpdatedIndexHtml() {
+      const safeJson = JSON.stringify(state).replace(/</g, '\\u003c');
+      let htmlDoc = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+      htmlDoc = htmlDoc.replace(
+        /id="admin-modal" class="([^"]*?)\bflex\b([^"]*?)"/,
+        'id="admin-modal" class="$1 hidden $2"'
+      ).replace(
+        /id="video-modal" class="([^"]*?)\bflex\b([^"]*?)"/,
+        'id="video-modal" class="$1 hidden $2"'
       );
 
-      const [recent, setRecent] = useState(() =>
-        Array.isArray(initialSnap?.recent) && initialSnap.recent.length ? initialSnap.recent : DEFAULT_RECENT
-      );
-      const [songs, setSongs] = useState(() =>
-        Array.isArray(initialSnap?.songs) && initialSnap.songs.length ? initialSnap.songs : DEFAULT_SONGS
-      );
-      const [videos, setVideos] = useState(() =>
-        Array.isArray(initialSnap?.videos) && initialSnap.videos.length ? initialSnap.videos : DEFAULT_VIDEOS
-      );
-      const [news, setNews] = useState(() =>
-        Array.isArray(initialSnap?.news) && initialSnap.news.length ? initialSnap.news : DEFAULT_NEWS
-      );
-      const [schedule, setSchedule] = useState(() =>
-        Array.isArray(initialSnap?.schedule) && initialSnap.schedule.length ? initialSnap.schedule : DEFAULT_SCHEDULE
-      );
-      const [team, setTeam] = useState(() =>
-        Array.isArray(initialSnap?.team) && initialSnap.team.length ? initialSnap.team : DEFAULT_TEAM
-      );
-      const [partners, setPartners] = useState(() =>
-        Array.isArray(initialSnap?.partners) && initialSnap.partners.length ? initialSnap.partners : DEFAULT_PARTNERS
-      );
+      const injectedSnippet =
+        `<script>window.__PINDAI_EMBEDDED_STATE__ = ${safeJson}; localStorage.setItem('${STORAGE_KEY}', JSON.stringify(window.__PINDAI_EMBEDDED_STATE__));<\/script>`;
 
-      const [loading, setLoading] = useState(true);
-      const [notice, setNotice] = useState("");
-      const [errorMsg, setErrorMsg] = useState("");
-      const [busy, setBusy] = useState(false);
+      if (htmlDoc.includes('window.__PINDAI_EMBEDDED_STATE__')) {
+        htmlDoc = htmlDoc.replace(
+          /<script>window\.__PINDAI_EMBEDDED_STATE__ = [\s\S]*?<\/script>/,
+          injectedSnippet
+        );
+      } else {
+        htmlDoc = htmlDoc.replace('</body>', `${injectedSnippet}\n</body>`);
+      }
 
-      const [source, setSource] = useState("principal");
-      const [playing, setPlaying] = useState(false);
-      const [volume, setVolume] = useState(80);
-      const [muted, setMuted] = useState(false);
-      const [nowPlaying, setNowPlaying] = useState("Rádio Pindaí FM • Ao vivo");
-      const [playerStatus, setPlayerStatus] = useState("Pronto para tocar. Aperte o play.");
-      const [activeVideo, setActiveVideo] = useState(null);
-      const [likedSongs, setLikedSongs] = useState([]);
-      const [clockNow, setClockNow] = useState(() => new Date());
-      const audioRef = useRef(null);
+      const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
 
-      const [songForm, setSongForm] = useState({ title: "", artist: "", audio: "" });
-      const [editingSongId, setEditingSongId] = useState(null);
-      const [recentForm, setRecentForm] = useState({ title: "", artist: "", audio: "" });
-      const [editingRecentId, setEditingRecentId] = useState(null);
-      const [videoForm, setVideoForm] = useState({ title: "", youtube: "", desc: "" });
-      const [editingVideoId, setEditingVideoId] = useState(null);
-      const [newsForm, setNewsForm] = useState({ title: "", text: "", date: "" });
-      const [editingNewsId, setEditingNewsId] = useState(null);
-      const [scheduleForm, setScheduleForm] = useState({ start: "05:00", end: "07:00", name: "", host: "" });
-      const [editingScheduleId, setEditingScheduleId] = useState(null);
-      const [teamForm, setTeamForm] = useState({ name: "", program: "", time: "" });
-      const [editingTeamId, setEditingTeamId] = useState(null);
-      const [partnerForm, setPartnerForm] = useState({ name: "", whatsapp: "", text: "", color: "#e11d2e" });
-      const [editingPartnerId, setEditingPartnerId] = useState(null);
+      document.getElementById('export-status-msg').textContent =
+        'Arquivo index.html gerado com sucesso! Pronto para subir no GitHub.';
+    }
 
-      const activeSourceUrl = source === "principal" ? settings.principal : source === "zeno" ? settings.zeno : settings.mytuner;
-      const activeSourceLabel = source === "principal" ? "Streaming Principal" : source === "zeno" ? "Zeno Rádio • Plano B" : "MyTuner Radio";
-      const radioWhatsappUrl = `https://wa.me/${settings.whatsapp}?text=${encodeURIComponent("Olá, Rádio Pindaí FM! Quero pedir uma música.")}`;
-      const currentMinutes = getBahiaMinutes(clockNow);
-      const currentShow = schedule.find((item) => isShowOnAir(item, currentMinutes)) || null;
+    function renderAll() {
+      renderHeroAndStats();
+      renderUltimasTocadas();
+      renderGradeCarousel();
+      renderEquipeCarousel();
+      renderParceirosCarousel();
+      renderTopVideos();
+      renderNoticias();
+      renderTopMusicas();
+      updatePlayerUI();
+    }
 
-      async function loadAllData() {
-        try {
-          const [recRes, songRes,
+    syncShowWithGrade(false);
+    setInterval(() => syncShowWithGrade(true), 30000);
+    renderAll();
+  </script>
+</body>
+</html>
