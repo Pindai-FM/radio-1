@@ -1,0 +1,1910 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>88,9 Pindaí FM — Aqui você é tudo de bom!</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --safe-area-inset-top: env(safe-area-inset-top, 0px);
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: #0a0a0c;
+      color: #ffffff;
+      margin: 0;
+    }
+    .display {
+      font-family: 'Barlow Condensed', sans-serif;
+      letter-spacing: 0.01em;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes eq {
+      0%, 100% { height: 14px; }
+      50% { height: 44px; }
+    }
+    .eq-bar {
+      animation: eq .7s ease-in-out infinite;
+    }
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+    .ticker {
+      animation: ticker 22s linear infinite;
+    }
+    .field {
+      width: 100%;
+      border: 1px solid #d9d0c3;
+      background: #fff;
+      color: #111;
+      padding: 12px 14px;
+      border-radius: 12px;
+      outline: none;
+    }
+    .field:focus {
+      border-color: #e11d2e;
+      box-shadow: 0 0 0 3px #fee2e2;
+    }
+    .btn-red {
+      background: #e11d2e;
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-red:disabled {
+      opacity: .55;
+    }
+    .btn-ghost {
+      border: 1px solid #d9d0c3;
+      color: #111;
+      padding: 11px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .icon-btn {
+      border: 1px solid #e8e1d8;
+      padding: 8px;
+      border-radius: 10px;
+      background: #fff;
+      color: #111;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef, useMemo, forwardRef, createElement } = React;
+
+    const ADMIN_PASSWORD = "Pindai2026";
+    const ADMIN_AUTH_KEY = "pindai_fm_admin_auth_v1";
+    const STORAGE_PREFIX = "pindai_fm_local_";
+
+    const toKebab = (e) => e.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+    const cx = (...e) => e.filter((t, n, r) => Boolean(t) && t.trim() !== "" && r.indexOf(t) === n).join(" ").trim();
+
+    const baseSvgProps = {
+      xmlns: "http://www.w3.org/2000/svg",
+      width: 24,
+      height: 24,
+      viewBox: "0 0 24 24",
+      fill: "none",
+      stroke: "currentColor",
+      strokeWidth: 2,
+      strokeLinecap: "round",
+      strokeLinejoin: "round"
+    };
+
+    const BaseIcon = forwardRef(({ color = "currentColor", size = 24, strokeWidth = 2, absoluteStrokeWidth, className = "", children, iconNode = [], ...rest }, ref) =>
+      createElement("svg", {
+        ref,
+        ...baseSvgProps,
+        width: size,
+        height: size,
+        stroke: color,
+        strokeWidth: absoluteStrokeWidth ? Number(strokeWidth) * 24 / Number(size) : strokeWidth,
+        className: cx("lucide", className),
+        ...rest
+      }, [...iconNode.map(([tag, attrs]) => createElement(tag, attrs)), ...(Array.isArray(children) ? children : [children])])
+    );
+
+    const makeIcon = (name, iconNode) => {
+      const Comp = forwardRef(({ className = "", ...props }, ref) =>
+        createElement(BaseIcon, { ref, iconNode, className: cx(`lucide-${toKebab(name)}`, className), ...props })
+      );
+      Comp.displayName = name;
+      return Comp;
+    };
+
+    const CalendarDays = makeIcon("CalendarDays", [["path", { d: "M8 2v4", key: "1cmpym" }], ["path", { d: "M16 2v4", key: "4m81vk" }], ["rect", { width: "18", height: "18", x: "3", y: "4", rx: "2", key: "1hopcy" }], ["path", { d: "M3 10h18", key: "8toen8" }], ["path", { d: "M8 14h.01", key: "6423bh" }], ["path", { d: "M12 14h.01", key: "1etili" }], ["path", { d: "M16 14h.01", key: "1gbofw" }], ["path", { d: "M8 18h.01", key: "lrp35t" }], ["path", { d: "M12 18h.01", key: "mhygvu" }], ["path", { d: "M16 18h.01", key: "kzsmim" }]]);
+    const ChevronLeft = makeIcon("ChevronLeft", [["path", { d: "m15 18-6-6 6-6", key: "1wnfg3" }]]);
+    const ChevronRight = makeIcon("ChevronRight", [["path", { d: "m9 18 6-6-6-6", key: "mthhwq" }]]);
+    const Clock3 = makeIcon("Clock3", [["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }], ["polyline", { points: "12 6 12 12 16.5 12", key: "1aq6pp" }]]);
+    const ExternalLink = makeIcon("ExternalLink", [["path", { d: "M15 3h6v6", key: "1q9fwt" }], ["path", { d: "M10 14 21 3", key: "gplh6r" }], ["path", { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6", key: "a6xqqp" }]]);
+    const Facebook = makeIcon("Facebook", [["path", { d: "M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z", key: "1jg4f8" }]]);
+    const Globe = makeIcon("Globe", [["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }], ["path", { d: "M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20", key: "13o1zl" }], ["path", { d: "M2 12h20", key: "9i4pu4" }]]);
+    const Headphones = makeIcon("Headphones", [["path", { d: "M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3", key: "1xhozi" }]]);
+    const Heart = makeIcon("Heart", [["path", { d: "M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z", key: "c3ymky" }]]);
+    const Instagram = makeIcon("Instagram", [["rect", { width: "20", height: "20", x: "2", y: "2", rx: "5", ry: "5", key: "2e1cvw" }], ["path", { d: "M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z", key: "9exkf1" }], ["line", { x1: "17.5", x2: "17.51", y1: "6.5", y2: "6.5", key: "r4j83e" }]]);
+    const ListMusic = makeIcon("ListMusic", [["path", { d: "M21 15V6", key: "h1cx4g" }], ["path", { d: "M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z", key: "8saifv" }], ["path", { d: "M12 12H3", key: "18klou" }], ["path", { d: "M16 6H3", key: "1wxfjs" }], ["path", { d: "M12 18H3", key: "11ftsu" }]]);
+    const Megaphone = makeIcon("Megaphone", [["path", { d: "m3 11 18-5v12L3 14v-3z", key: "n962bs" }], ["path", { d: "M11.6 16.8a3 3 0 1 1-5.8-1.6", key: "1yl0tm" }]]);
+    const MessageCircle = makeIcon("MessageCircle", [["path", { d: "M7.9 20A9 9 0 1 0 4 16.1L2 22Z", key: "vv11sd" }]]);
+    const MicVocal = makeIcon("MicVocal", [["path", { d: "m11 7.601-5.994 8.19a1 1 0 0 0 .1 1.298l.817.818a1 1 0 0 0 1.314.087L15.09 12", key: "80a601" }], ["path", { d: "M16.5 21.174C15.5 20.5 14.372 20 13 20c-2.058 0-3.928 2.356-6 2-2.072-.356-2.775-3.369-1.5-4.5", key: "j0ngtp" }], ["circle", { cx: "16", cy: "7", r: "5", key: "d08jfb" }]]);
+    const Music2 = makeIcon("Music2", [["circle", { cx: "8", cy: "18", r: "4", key: "1fc0mg" }], ["path", { d: "M12 18V2l7 4", key: "g04rme" }]]);
+    const Newspaper = makeIcon("Newspaper", [["path", { d: "M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2", key: "7pis2x" }], ["path", { d: "M18 14h-8", key: "sponae" }], ["path", { d: "M15 18h-5", key: "95g1m2" }], ["path", { d: "M10 6h8v4h-8V6Z", key: "smlsk5" }]]);
+    const Pause = makeIcon("Pause", [["rect", { x: "14", y: "4", width: "4", height: "16", rx: "1", key: "zuxfzm" }], ["rect", { x: "6", y: "4", width: "4", height: "16", rx: "1", key: "1okwgv" }]]);
+    const Pencil = makeIcon("Pencil", [["path", { d: "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z", key: "1a8usu" }], ["path", { d: "m15 5 4 4", key: "1mk7zo" }]]);
+    const Play = makeIcon("Play", [["polygon", { points: "6 3 20 12 6 21 6 3", key: "1oa8hb" }]]);
+    const RadioIcon = makeIcon("Radio", [["path", { d: "M4.9 19.1C1 15.2 1 8.8 4.9 4.9", key: "1vaf9d" }], ["path", { d: "M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5", key: "u1ii0m" }], ["circle", { cx: "12", cy: "12", r: "2", key: "1c9p78" }], ["path", { d: "M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5", key: "1j5fej" }], ["path", { d: "M19.1 4.9C23 8.8 23 15.1 19.1 19", key: "10b0cb" }]]);
+    const RotateCcw = makeIcon("RotateCcw", [["path", { d: "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8", key: "1357e3" }], ["path", { d: "M3 3v5h5", key: "1xhq8a" }]]);
+    const Send = makeIcon("Send", [["path", { d: "M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z", key: "1ffxy3" }], ["path", { d: "m21.854 2.147-10.94 10.939", key: "12cjpa" }]]);
+    const Settings2 = makeIcon("Settings2", [["path", { d: "M20 7h-9", key: "3s1dr2" }], ["path", { d: "M14 17H5", key: "gfn3mx" }], ["circle", { cx: "17", cy: "17", r: "3", key: "18b49y" }], ["circle", { cx: "7", cy: "7", r: "3", key: "dfmy0x" }]]);
+    const Sparkles = makeIcon("Sparkles", [["path", { d: "M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z", key: "4pj2yx" }], ["path", { d: "M20 3v4", key: "1olli1" }], ["path", { d: "M22 5h-4", key: "1gvqau" }], ["path", { d: "M4 17v2", key: "vumght" }], ["path", { d: "M5 18H3", key: "zchphs" }]]);
+    const Store = makeIcon("Store", [["path", { d: "m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7", key: "ztvudi" }], ["path", { d: "M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8", key: "1b2hhj" }], ["path", { d: "M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4", key: "2ebpfo" }], ["path", { d: "M2 7h20", key: "1fcdvo" }], ["path", { d: "M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7", key: "6c3vgh" }]]);
+    const Trash2 = makeIcon("Trash2", [["path", { d: "M3 6h18", key: "d0wm0j" }], ["path", { d: "M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6", key: "4alrt4" }], ["path", { d: "M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2", key: "v07s0e" }], ["line", { x1: "10", x2: "10", y1: "11", y2: "17", key: "1uufr5" }], ["line", { x1: "14", x2: "14", y1: "11", y2: "17", key: "xtxkd" }]]);
+    const Twitter = makeIcon("Twitter", [["path", { d: "M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z", key: "pff0z6" }]]);
+    const Users = makeIcon("Users", [["path", { d: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2", key: "1yyitq" }], ["circle", { cx: "9", cy: "7", r: "4", key: "nufk8" }], ["path", { d: "M22 21v-2a4 4 0 0 0-3-3.87", key: "kshegd" }], ["path", { d: "M16 3.13a4 4 0 0 1 0 7.75", key: "1da9ce" }]]);
+    const Video = makeIcon("Video", [["path", { d: "m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5", key: "ftymec" }], ["rect", { x: "2", y: "6", width: "14", height: "12", rx: "2", key: "158x01" }]]);
+    const Volume2 = makeIcon("Volume2", [["path", { d: "M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z", key: "uqj9uw" }], ["path", { d: "M16 9a5 5 0 0 1 0 6", key: "1q6k2b" }], ["path", { d: "M19.364 18.364a9 9 0 0 0 0-12.728", key: "ijwkga" }]]);
+    const VolumeX = makeIcon("VolumeX", [["path", { d: "M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z", key: "uqj9uw" }], ["line", { x1: "22", x2: "16", y1: "9", y2: "15", key: "1ewh16" }], ["line", { x1: "16", x2: "22", y1: "9", y2: "15", key: "5ykzw1" }]]);
+    const XIcon = makeIcon("X", [["path", { d: "M18 6 6 18", key: "1bl5f8" }], ["path", { d: "m6 6 12 12", key: "d8bk6v" }]]);
+    const Youtube = makeIcon("Youtube", [["path", { d: "M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17", key: "1q2vi4" }], ["path", { d: "m10 15 5-3-5-3z", key: "1jp15x" }]]);
+    const Zap = makeIcon("Zap", [["path", { d: "M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z", key: "1xq2db" }]]);
+
+    const STREAM_PRINCIPAL = "https://stm19.voxhd.com.br:12120/stream//";
+
+    const DEFAULT_SETTINGS = {
+      principal: STREAM_PRINCIPAL,
+      zeno: "https://stream.zeno.fm/bwwwc9r9jogvv",
+      mytuner: "https://mytuner.exemplo.com/stream",
+      whatsapp: "5577991571909",
+      instagram: "radiopindaifm",
+      facebook: "pindaiFM",
+      twitter: "pindaiF",
+      telegram: "pindaifm",
+      youtube: "https://www.youtube.com/channel/UCyRFPCSd02qXgei5VCXeA6Q",
+      website: "https://www.pindaifm.com.br",
+      coverTitle: "88,9 Pindaí FM: Aqui você é tudo de bom!",
+      coverSubtitle: "Música, notícia e pedido ao vivo para toda Pindaí e região",
+      coverText: "Forró, sertanejo, gospel e os sucessos que você pede. Aqui a sua voz tem vez.",
+      conecta: "Conecta Pindaí",
+      logoUrl: ""
+    };
+
+    const DEFAULT_SCHEDULE = [
+      { id: "sch-1", start: "05:00", end: "07:00", name: "Baú Sertanejo", host: "Cleber Sales" },
+      { id: "sch-2", start: "07:00", end: "08:00", name: "Café com Jornal", host: "Eduardo Fornaro" },
+      { id: "sch-3", start: "08:00", end: "10:00", name: "Show da Manhã", host: "Nilton" },
+      { id: "sch-4", start: "10:00", end: "12:00", name: "Manhã Mais Que Demais", host: "Cleber Salles" },
+      { id: "sch-5", start: "12:00", end: "13:00", name: "Deus e Vida", host: "Pastor Nozinho" },
+      { id: "sch-6", start: "13:00", end: "15:00", name: "Show da Tarde", host: "Locutor Virtual" },
+      { id: "sch-7", start: "15:00", end: "17:00", name: "Tarde Mais Que Demais", host: "Jhone Silva" },
+      { id: "sch-8", start: "17:00", end: "18:00", name: "Fim de Tarde", host: "Ramos Neto" },
+      { id: "sch-9", start: "18:00", end: "19:00", name: "Forró Mania", host: "Patricia Vieira" },
+      { id: "sch-10", start: "19:00", end: "20:00", name: "Top Mundo", host: "Locutor Virtual" },
+      { id: "sch-11", start: "20:00", end: "21:00", name: "Manda Zap", host: "Ricardo Oliveira" },
+      { id: "sch-12", start: "21:00", end: "23:59", name: "Love Music", host: "Locutora Virtual" },
+      { id: "sch-13", start: "00:00", end: "05:00", name: "Madrugada Top", host: "Locutor Virtual" }
+    ];
+
+    const DEFAULT_TEAM = DEFAULT_SCHEDULE.map((e, idx) => ({
+      id: `team-${idx + 1}`,
+      name: e.host,
+      program: e.name,
+      time: `${e.start}–${e.end}`
+    }));
+
+    const DEFAULT_RECENT = [
+      { id: "rec-1", title: "Chuva no Sertão", artist: "Forró da Roça", audio: "" },
+      { id: "rec-2", title: "Estrada de Pindaí", artist: "Lúcia do Acordeon", audio: "" },
+      { id: "rec-3", title: "Noite de São João", artist: "Banda Sertão Vivo", audio: "" },
+      { id: "rec-4", title: "Luz da Manhã", artist: "Vozes do Vale", audio: "" }
+    ];
+
+    const DEFAULT_SONGS = [
+      { id: "song-1", title: "Chuva no Sertão", artist: "Forró da Roça", audio: "" },
+      { id: "song-2", title: "Estrada de Pindaí", artist: "Lúcia do Acordeon", audio: "" },
+      { id: "song-3", title: "Noite de São João", artist: "Banda Sertão Vivo", audio: "" },
+      { id: "song-4", title: "Luz da Manhã", artist: "Vozes do Vale", audio: "" }
+    ];
+
+    const DEFAULT_VIDEOS = [
+      { id: "vid-1", title: "Festa do Padroeiro agita o centro de Pindaí", youtube: "https://www.youtube.com/watch?v=exemplo1", desc: "Shows, feira e muita música na praça principal." },
+      { id: "vid-2", title: "Feira livre: o sabor e a conversa do sábado", youtube: "https://youtu.be/exemplo2", desc: "Produtores locais mostram o melhor da agricultura familiar." },
+      { id: "vid-3", title: "Pôr do sol no sertão visto de Pindaí", youtube: "https://www.youtube.com/watch?v=exemplo3", desc: "Imagens da paisagem que é cartão-postal da nossa terra." }
+    ];
+
+    const DEFAULT_NEWS = [
+      { id: "news-1", title: "Festa da cidade reúne famílias na praça central", text: "A programação contou com shows, barracas de comidas típicas e apresentações culturais. A organização agradeceu a presença de moradores e visitantes.", date: "Hoje em Pindaí" },
+      { id: "news-2", title: "Feira do produtor fortalece a economia local", text: "Agricultores da região levaram frutas, verduras, queijos e artesanato. A feira acontece todos os sábados e já virou ponto de encontro.", date: "Nesta semana" },
+      { id: "news-3", title: "Chuva anima quem vive do campo", text: "A chuva chegou em boa hora para o plantio e renovou a esperança de quem vive da terra. Produtores comemoram e já planejam a próxima colheita.", date: "No sertão baiano" }
+    ];
+
+    const DEFAULT_PARTNERS = [
+      { id: "part-1", name: "Mercado Exemplo", whatsapp: "5577991000001", text: "Tudo para sua casa, com preço bom e atendimento da nossa gente.", color: "#e11d2e" },
+      { id: "part-2", name: "Farmácia Exemplo", whatsapp: "5577991000002", text: "Cuidado e atenção para sua família, bem no centro de Pindaí.", color: "#15803d" },
+      { id: "part-3", name: "Loja Exemplo", whatsapp: "5577991000003", text: "Moda, casa e novidades para toda a família.", color: "#111111" },
+      { id: "part-4", name: "Lanchonete Exemplo", whatsapp: "5577991000004", text: "Lanche fresquinho, suco gelado e aquele bate-papo bom.", color: "#b45309" }
+    ];
+
+    const PARTNER_COLORS = [
+      { label: "Vermelho", value: "#e11d2e" },
+      { label: "Preto", value: "#111111" },
+      { label: "Verde", value: "#15803d" },
+      { label: "Laranja", value: "#b45309" },
+      { label: "Azul", value: "#1d4ed8" },
+      { label: "Roxo", value: "#7c3aed" },
+      { label: "Rosa", value: "#be185d" }
+    ];
+
+    const getInitials = (text = "") => text.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "FM";
+
+    const toMinutes = (hhmm = "00:00") => {
+      const [h, m] = hhmm.split(":").map(Number);
+      return (h || 0) * 60 + (m || 0);
+    };
+
+    const getBahiaMinutes = (date) => {
+      try {
+        const parts = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Bahia", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(date);
+        const h = Number(parts.find((p) => p.type === "hour")?.value || 0);
+        const m = Number(parts.find((p) => p.type === "minute")?.value || 0);
+        return h * 60 + m;
+      } catch {
+        return date.getHours() * 60 + date.getMinutes();
+      }
+    };
+
+    const getBahiaTimeString = (date) => {
+      try {
+        return new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Bahia", hour: "2-digit", minute: "2-digit", hour12: false }).format(date);
+      } catch {
+        return `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+      }
+    };
+
+    const isShowOnAir = (slot, nowMins) => {
+      const start = toMinutes(slot.start);
+      const end = slot.end === "23:59" ? 1440 : toMinutes(slot.end);
+      if (start <= end) return nowMins >= start && nowMins < end;
+      return nowMins >= start || nowMins < end;
+    };
+
+    const normalizePrincipal = (url) => {
+      if (!url) return STREAM_PRINCIPAL;
+      if (url === "https://stm19.voxhd.com.br:12120/stream") return STREAM_PRINCIPAL;
+      return url;
+    };
+
+    function readCollection(collection, fallback) {
+      try {
+        const raw = localStorage.getItem(STORAGE_PREFIX + collection);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function writeCollection(collection, records) {
+      try {
+        localStorage.setItem(STORAGE_PREFIX + collection, JSON.stringify(records));
+      } catch {}
+    }
+
+    async function callAction(action, args = {}) {
+      try {
+        const res = await fetch("actions", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ action, args })
+        });
+        if (res.ok) {
+          const data = await res.json().catch(() => ({}));
+          if (!data.error && data.data !== undefined) return data.data;
+        }
+      } catch {}
+
+      const col = args.collection;
+      if (action === "records.list") {
+        const fallbacks = {
+          radio_recent: DEFAULT_RECENT,
+          radio_songs: DEFAULT_SONGS,
+          radio_videos: DEFAULT_VIDEOS,
+          radio_news: DEFAULT_NEWS,
+          radio_schedule: DEFAULT_SCHEDULE,
+          radio_team: DEFAULT_TEAM,
+          radio_partners: DEFAULT_PARTNERS,
+          radio_settings: [{ id: "settings-1", ...DEFAULT_SETTINGS }]
+        };
+        const list = readCollection(col, fallbacks[col] || []);
+        return { records: list.map((item, idx) => ({ id: item.id || `${col}-${idx + 1}`, value: item })) };
+      }
+      if (action === "records.create") {
+        const list = readCollection(col, []);
+        const id = `${col}-${Date.now()}`;
+        const next = [...list, { ...args.value, id }];
+        writeCollection(col, next);
+        return { id, value: args.value };
+      }
+      if (action === "records.replace") {
+        const list = readCollection(col, []);
+        const next = list.map((item) => (item.id === args.id ? { ...args.value, id: args.id } : item));
+        writeCollection(col, next);
+        return { id: args.id, value: args.value };
+      }
+      if (action === "records.delete") {
+        const list = readCollection(col, []);
+        const next = list.filter((item) => item.id !== args.id);
+        writeCollection(col, next);
+        return { deleted: true };
+      }
+      return {};
+    }
+
+    function RadioLogo({ logoUrl, size = "md" }) {
+      const dims = size === "lg" ? "w-20 h-20 sm:w-24 sm:h-24 rounded-3xl" : "w-11 h-11 rounded-2xl";
+      if (logoUrl && logoUrl.trim()) {
+        return (
+          <img
+            src={logoUrl.trim()}
+            alt="88,9 Pindaí FM"
+            className={`${dims} object-cover shrink-0 bg-[#111] shadow-[0_0_24px_rgba(225,29,46,.35)]`}
+          />
+        );
+      }
+      return (
+        <div className={`${dims} bg-[#e11d2e] text-white grid place-items-center shrink-0 relative overflow-hidden shadow-[0_0_28px_rgba(225,29,46,.45)]`}>
+          <div className="absolute inset-0 bg-gradient-to-br from-[#e11d2e] via-[#b91c1c] to-[#2b0509]" />
+          <div className="relative text-center leading-none">
+            <span className="block display font-black text-xs sm:text-sm tracking-tight text-[#ffc531]">88,9</span>
+            <RadioIcon size={size === "lg" ? 22 : 16} className="mx-auto my-0.5 text-white" />
+            <span className="block display font-extrabold text-[9px] sm:text-[10px] tracking-wider text-white">FM</span>
+          </div>
+        </div>
+      );
+    }
+
+    function Carousel({ label, items, renderItem }) {
+      const trackRef = useRef(null);
+      const [index, setIndex] = useState(0);
+      const [paused, setPaused] = useState(false);
+
+      const goTo = (target) => {
+        if (!items.length) return;
+        const nextIdx = ((target % items.length) + items.length) % items.length;
+        setIndex(nextIdx);
+        const track = trackRef.current;
+        if (track && track.children[nextIdx]) {
+          track.scrollTo({ left: track.children[nextIdx].offsetLeft - 2, behavior: "smooth" });
+        }
+      };
+
+      useEffect(() => {
+        if (paused || items.length <= 1) return;
+        const timer = setInterval(() => goTo(index + 1), 4000);
+        return () => clearInterval(timer);
+      }, [paused, index, items.length]);
+
+      useEffect(() => {
+        setIndex(0);
+      }, [items.length]);
+
+      if (!items.length) return null;
+
+      return (
+        <div
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          onFocus={() => setPaused(true)}
+          onBlur={() => setPaused(false)}
+        >
+          <div ref={trackRef} className="flex gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-smooth pb-1" aria-label={label}>
+            {items.map((item, idx) => (
+              <div key={item.id || idx} className="snap-start shrink-0 w-[85%] sm:w-[48%] lg:w-[32%]">
+                {renderItem(item, idx)}
+              </div>
+            ))}
+          </div>
+          <div className="flex items-center justify-between gap-3 mt-4">
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => goTo(index - 1)}
+                aria-label="Anterior"
+                className="w-10 h-10 rounded-full bg-white text-black grid place-items-center font-bold shadow hover:bg-[#ffc531] cursor-pointer"
+              >
+                <ChevronLeft size={20} />
+              </button>
+              <button
+                type="button"
+                onClick={() => goTo(index + 1)}
+                aria-label="Próximo"
+                className="w-10 h-10 rounded-full bg-white text-black grid place-items-center font-bold shadow hover:bg-[#ffc531] cursor-pointer"
+              >
+                <ChevronRight size={20} />
+              </button>
+            </div>
+            <div className="flex gap-1.5 flex-wrap justify-end" role="tablist" aria-label="Páginas do carrossel">
+              {items.map((_, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => goTo(idx)}
+                  aria-label={`Ir para o card ${idx + 1}`}
+                  className={`h-2.5 rounded-full transition-all cursor-pointer ${idx === index ? "w-7 bg-[#e11d2e]" : "w-2.5 bg-zinc-600 hover:bg-zinc-400"}`}
+                />
+              ))}
+            </div>
+            <span className="hidden sm:block text-xs text-zinc-400 font-bold whitespace-nowrap">
+              {index + 1} de {items.length}
+            </span>
+          </div>
+        </div>
+      );
+    }
+
+    function SectionHeader({ kicker, title, icon, dark = false }) {
+      return (
+        <div className="flex items-end justify-between gap-4 mb-6">
+          <div>
+            <p className={`text-xs font-extrabold tracking-[0.2em] ${dark ? "text-[#ffc531]" : "text-[#e11d2e]"}`}>{kicker}</p>
+            <h2 className={`display text-4xl sm:text-5xl font-extrabold leading-none mt-2 flex items-center gap-2 ${dark ? "text-white" : "text-black"}`}>
+              {icon}
+              {title}
+            </h2>
+          </div>
+          <span className="hidden sm:block text-6xl font-black opacity-10 leading-none text-white">FM</span>
+        </div>
+      );
+    }
+
+    function AdminCard({ title, intro, children }) {
+      return (
+        <section className="bg-white rounded-3xl border p-5 sm:p-6 shadow-sm">
+          <h2 className="text-2xl font-extrabold">{title}</h2>
+          <p className="text-sm text-zinc-500 mt-1">{intro}</p>
+          <div className="mt-5">{children}</div>
+        </section>
+      );
+    }
+
+    function Field({ label, help, children }) {
+      return (
+        <label className="block">
+          <span className="font-bold text-sm">{label}</span>
+          <span className="block text-xs text-zinc-500 mt-1 mb-2">{help}</span>
+          {children}
+        </label>
+      );
+    }
+
+    function RadioPlayer({ playing, onTogglePlay, onReload, playerStatus, volume, setVolume, muted, setMuted, source, chooseSource, sourceLabel, nowPlaying, audioRef, sourceUrl, logoUrl }) {
+      return (
+        <section aria-label="Player da rádio" className="bg-white text-black rounded-[1.8rem] p-5 sm:p-6 shadow-[0_25px_70px_rgba(0,0,0,.5)] relative overflow-hidden flex flex-col">
+          <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#e11d2e] via-[#ffc531] to-[#e11d2e]" />
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-2 bg-[#e11d2e] text-white px-3 py-1 rounded-full text-xs font-extrabold">
+              <span className="w-2 h-2 bg-white rounded-full animate-pulse" />
+              AO VIVO
+            </span>
+            <span className="text-xs font-bold text-zinc-500 flex items-center gap-1">
+              <Headphones size={14} />
+              128 KBPS • ESTÉREO
+            </span>
+          </div>
+
+          <div className="flex items-center gap-4 mt-5">
+            <RadioLogo logoUrl={logoUrl} size="lg" />
+            <div className="min-w-0">
+              <p className="text-[11px] font-extrabold tracking-widest text-[#e11d2e]">TOCANDO AGORA</p>
+              <p className="display font-extrabold text-2xl leading-[1.05] mt-1 [overflow-wrap:anywhere]">{nowPlaying}</p>
+              <p className="text-sm text-zinc-500 mt-1">
+                Fonte: <strong className="text-black">{sourceLabel}</strong>
+              </p>
+            </div>
+          </div>
+
+          <div role="status" className="mt-4 bg-zinc-100 border border-zinc-200 rounded-xl px-3 py-2.5 text-sm font-bold text-zinc-800">
+            {playerStatus}
+          </div>
+
+          <div className="flex items-center gap-4 mt-5">
+            <button
+              type="button"
+              onClick={onTogglePlay}
+              className="w-16 h-16 shrink-0 bg-[#e11d2e] text-white rounded-full grid place-items-center shadow-lg cursor-pointer"
+              aria-label={playing ? "Pausar rádio" : "Tocar rádio"}
+            >
+              {playing ? <Pause size={28} /> : <Play className="ml-1" size={28} />}
+            </button>
+            <div className="flex-1">
+              <div className="flex items-center gap-2">
+                <button type="button" onClick={() => setMuted(!muted)} aria-label="Volume" className="cursor-pointer">
+                  {muted || volume === 0 ? <VolumeX size={20} /> : <Volume2 size={20} />}
+                </button>
+                <input
+                  aria-label="Volume"
+                  type="range"
+                  min={0}
+                  max={100}
+                  value={volume}
+                  onChange={(e) => {
+                    setVolume(Number(e.target.value));
+                    setMuted(false);
+                  }}
+                  className="w-full"
+                />
+              </div>
+              <div className="flex justify-between text-xs text-zinc-500 mt-2">
+                <span>Volume: {muted ? 0 : volume}%</span>
+                <span>AO VIVO • PINDAÍ</span>
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={onReload}
+            className="mt-4 flex items-center justify-center gap-2 border border-zinc-300 py-3 rounded-full font-extrabold text-sm cursor-pointer"
+          >
+            <RotateCcw size={17} />
+            Recarregar stream
+          </button>
+
+          <div className="mt-5">
+            <p className="text-xs font-extrabold tracking-widest text-zinc-500 mb-2">TROCAR A FONTE DO SOM • NÃO FIQUE SEM TRANSMITIR</p>
+            <div className="grid grid-cols-3 gap-2">
+              {[["principal", "Principal"], ["zeno", "Zeno • Plano B"], ["mytuner", "MyTuner"]].map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => chooseSource(key, label)}
+                  className={`py-3 px-1 rounded-xl text-[11px] sm:text-xs font-extrabold border cursor-pointer ${
+                    source === key ? "bg-black text-white border-black" : "bg-zinc-100 border-zinc-200"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <p className="text-[11px] text-zinc-400 mt-3 break-all">Fonte atual: {sourceUrl}</p>
+          </div>
+
+          <a
+            href={`https://wa.me/5577991571909?text=${encodeURIComponent("Olá, Rádio Pindaí FM! Quero pedir uma música.")}`}
+            target="_blank"
+            rel="noopener"
+            className="mt-auto pt-5 flex items-center justify-center gap-2 bg-[#111] text-white py-3.5 rounded-full font-extrabold text-sm"
+          >
+            <MessageCircle size={18} />
+            Pedir música no WhatsApp
+          </a>
+
+          <audio ref={audioRef} preload="none" className="hidden" />
+        </section>
+      );
+    }
+
+    function escapeHtml(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function buildExportableHtml({ settings, recent, songs, videos, news, schedule, team, partners }) {
+      const safePayload = JSON.stringify({
+        settings,
+        recent,
+        songs,
+        videos,
+        news,
+        schedule,
+        team,
+        partners
+      }).replace(/</g, "\u003c");
+
+      const currentSourceUrl = settings.principal || STREAM_PRINCIPAL;
+      const waLink = `https://wa.me/${settings.whatsapp || "5577991571909"}?text=${encodeURIComponent("Olá, Rádio Pindaí FM! Quero pedir uma música.")}`;
+      const logoMarkup = settings.logoUrl && settings.logoUrl.trim()
+        ? `<img src="${escapeHtml(settings.logoUrl.trim())}" alt="88,9 Pindaí FM" style="width:48px;height:48px;border-radius:14px;object-fit:cover;" />`
+        : `<div style="width:48px;height:48px;border-radius:14px;background:#e11d2e;color:#fff;display:grid;place-items:center;font-weight:900;font-size:13px;">88,9 FM</div>`;
+
+      return `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(settings.coverTitle || "88,9 Pindaí FM: Aqui você é tudo de bom!")}</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #0a0a0c; color: #fff; margin: 0; padding: 24px; }
+    .container { max-width: 1080px; margin: 0 auto; }
+    .card { background: #17171a; border: 1px solid rgba(255,255,255,.12); border-radius: 20px; padding: 20px; margin-bottom: 20px; }
+    .btn { display: inline-block; background: #e11d2e; color: #fff; text-decoration: none; padding: 12px 20px; border-radius: 999px; font-weight: 800; }
+    .wa { background: #16a34a; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .muted { color: #a1a1aa; font-size: 14px; }
+    h1 { margin: 8px 0; font-size: 2.2rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+      ${logoMarkup}
+      <div>
+        <div style="font-size:12px;font-weight:800;color:#ffc531;letter-spacing:.15em;">PINDAÍ • BAHIA • AO VIVO</div>
+        <div style="font-weight:900;font-size:20px;">RÁDIO PINDAÍ FM</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h1>${escapeHtml(settings.coverTitle || "")}</h1>
+      <p style="font-size:18px;color:#e4e4e7;">${escapeHtml(settings.coverSubtitle || "")}</p>
+      <p class="muted">${escapeHtml(settings.coverText || "")}</p>
+      <div style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap;">
+        <button id="playBtn" class="btn" style="border:none;cursor:pointer;">Ouvir ao vivo</button>
+        <a class="btn wa" href="${escapeHtml(waLink)}" target="_blank" rel="noopener">Pedir música no WhatsApp</a>
+      </div>
+      <p id="status" class="muted" style="margin-top:10px;color:#ffc531;">Fonte: ${escapeHtml(currentSourceUrl)}</p>
+      <audio id="radioAudio" preload="none" src="${escapeHtml(currentSourceUrl)}"></audio>
+    </div>
+
+    <div class="card">
+      <h2>Parceiros da Rádio</h2>
+      <div class="grid">
+        ${(partners || []).map((p) => `
+          <div class="card" style="background:#fff;color:#111;margin:0;">
+            <strong style="font-size:18px;">${escapeHtml(p.name)}</strong>
+            <p style="color:#52525b;font-size:14px;">${escapeHtml(p.text || "")}</p>
+            <a class="btn wa" href="https://wa.me/${escapeHtml(p.whatsapp || "")}?text=${encodeURIComponent(`Olá, ${p.name}! Vi sua empresa no site da Rádio Pindaí FM.`)}" target="_blank" rel="noopener">Chamar no WhatsApp</a>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  </div>
+  <script>
+    window.__PINDAI_FM_DATA__ = ${safePayload};
+    const audio = document.getElementById("radioAudio");
+    const btn = document.getElementById("playBtn");
+    const st = document.getElementById("status");
+    btn.addEventListener("click", async () => {
+      if (!audio.paused) {
+        audio.pause();
+        btn.textContent = "Ouvir ao vivo";
+        st.textContent = "Pausado.";
+        return;
+      }
+      try {
+        st.textContent = "Conectando...";
+        await audio.play();
+        btn.textContent = "Pausar rádio";
+        st.textContent = "Tocando agora.";
+      } catch {
+        st.textContent = "Não foi possível tocar agora. Tente novamente.";
+      }
+    });
+  </script>
+</body>
+</html>`;
+    }
+
+    function App() {
+      const [mode, setMode] = useState("site");
+      const [adminUnlocked, setAdminUnlocked] = useState(() => {
+        try {
+          return sessionStorage.getItem(ADMIN_AUTH_KEY) === "1";
+        } catch {
+          return false;
+        }
+      });
+      const [passwordInput, setPasswordInput] = useState("");
+      const [authError, setAuthError] = useState("");
+
+      const [tab, setTab] = useState("streamings");
+      const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+      const [settingsId, setSettingsId] = useState(null);
+      const [draftSettings, setDraftSettings] = useState(DEFAULT_SETTINGS);
+
+      const [recent, setRecent] = useState(DEFAULT_RECENT);
+      const [songs, setSongs] = useState(DEFAULT_SONGS);
+      const [videos, setVideos] = useState(DEFAULT_VIDEOS);
+      const [news, setNews] = useState(DEFAULT_NEWS);
+      const [schedule, setSchedule] = useState(DEFAULT_SCHEDULE);
+      const [team, setTeam] = useState(DEFAULT_TEAM);
+      const [partners, setPartners] = useState(DEFAULT_PARTNERS);
+
+      const [loading, setLoading] = useState(true);
+      const [notice, setNotice] = useState("");
+      const [errorMsg, setErrorMsg] = useState("");
+      const [busy, setBusy] = useState(false);
+
+      const [source, setSource] = useState("principal");
+      const [playing, setPlaying] = useState(false);
+      const [volume, setVolume] = useState(80);
+      const [muted, setMuted] = useState(false);
+      const [nowPlaying, setNowPlaying] = useState("Rádio Pindaí FM • Ao vivo");
+      const [playerStatus, setPlayerStatus] = useState("Pronto para tocar. Aperte o play.");
+      const [activeVideo, setActiveVideo] = useState(null);
+      const [likedSongs, setLikedSongs] = useState([]);
+      const [clockNow, setClockNow] = useState(() => new Date());
+      const audioRef = useRef(null);
+
+      const [songForm, setSongForm] = useState({ title: "", artist: "", audio: "" });
+      const [editingSongId, setEditingSongId] = useState(null);
+      const [recentForm, setRecentForm] = useState({ title: "", artist: "", audio: "" });
+      const [editingRecentId, setEditingRecentId] = useState(null);
+      const [videoForm, setVideoForm] = useState({ title: "", youtube: "", desc: "" });
+      const [editingVideoId, setEditingVideoId] = useState(null);
+      const [newsForm, setNewsForm] = useState({ title: "", text: "", date: "" });
+      const [editingNewsId, setEditingNewsId] = useState(null);
+      const [scheduleForm, setScheduleForm] = useState({ start: "05:00", end: "07:00", name: "", host: "" });
+      const [editingScheduleId, setEditingScheduleId] = useState(null);
+      const [teamForm, setTeamForm] = useState({ name: "", program: "", time: "" });
+      const [editingTeamId, setEditingTeamId] = useState(null);
+      const [partnerForm, setPartnerForm] = useState({ name: "", whatsapp: "", text: "", color: "#e11d2e" });
+      const [editingPartnerId, setEditingPartnerId] = useState(null);
+
+      const activeSourceUrl = source === "principal" ? settings.principal : source === "zeno" ? settings.zeno : settings.mytuner;
+      const activeSourceLabel = source === "principal" ? "Streaming Principal" : source === "zeno" ? "Zeno Rádio • Plano B" : "MyTuner Radio";
+      const radioWhatsappUrl = `https://wa.me/${settings.whatsapp}?text=${encodeURIComponent("Olá, Rádio Pindaí FM! Quero pedir uma música.")}`;
+      const currentMinutes = getBahiaMinutes(clockNow);
+      const currentShow = schedule.find((item) => isShowOnAir(item, currentMinutes)) || null;
+
+      async function loadAllData() {
+        try {
+          const [recRes, songRes, vidRes, newsRes, schRes, teamRes, setRes, partRes] = await Promise.all([
+            callAction("records.list", { collection: "radio_recent" }),
+            callAction("records.list", { collection: "radio_songs" }),
+            callAction("records.list", { collection: "radio_videos" }),
+            callAction("records.list", { collection: "radio_news" }),
+            callAction("records.list", { collection: "radio_schedule" }),
+            callAction("records.list", { collection: "radio_team" }),
+            callAction("records.list", { collection: "radio_settings" }),
+            callAction("records.list", { collection: "radio_partners" })
+          ]);
+          if (recRes.records?.length) setRecent(recRes.records.map((r) => ({ ...r.value, id: r.id })));
+          if (songRes.records?.length) setSongs(songRes.records.map((r) => ({ ...r.value, id: r.id })));
+          if (vidRes.records?.length) setVideos(vidRes.records.map((r) => ({ ...r.value, id: r.id })));
+          if (newsRes.records?.length) setNews(newsRes.records.map((r) => ({ ...r.value, id: r.id })));
+          if (schRes.records?.length) setSchedule(schRes.records.map((r) => ({ ...r.value, id: r.id })));
+          if (teamRes.records?.length) setTeam(teamRes.records.map((r) => ({ ...r.value, id: r.id })));
+          if (partRes.records?.length) setPartners(partRes.records.map((r) => ({ ...r.value, id: r.id })));
+          if (setRes.records?.length) {
+            const merged = {
+              ...DEFAULT_SETTINGS,
+              ...setRes.records[0].value,
+              principal: normalizePrincipal(setRes.records[0].value?.principal || DEFAULT_SETTINGS.principal)
+            };
+            setSettings(merged);
+            setSettingsId(setRes.records[0].id);
+            setDraftSettings(merged);
+          }
+        } catch {
+          setErrorMsg("O conteúdo salvo não pôde ser carregado agora. O site segue com o conteúdo de demonstração.");
+        }
+        setLoading(false);
+      }
+
+      useEffect(() => {
+        loadAllData();
+      }, []);
+
+      useEffect(() => {
+        const timer = setInterval(() => setClockNow(new Date()), 30000);
+        return () => clearInterval(timer);
+      }, []);
+
+      useEffect(() => {
+        if (audioRef.current) {
+          audioRef.current.volume = muted ? 0 : volume / 100;
+        }
+      }, [volume, muted]);
+
+      function openAdmin() {
+        setAuthError("");
+        setMode("admin");
+      }
+
+      function handlePasswordSubmit(e) {
+        e.preventDefault();
+        if (passwordInput === ADMIN_PASSWORD) {
+          setAdminUnlocked(true);
+          setAuthError("");
+          setPasswordInput("");
+          try {
+            sessionStorage.setItem(ADMIN_AUTH_KEY, "1");
+          } catch {}
+        } else {
+          setAuthError("Senha incorreta. Tente novamente.");
+        }
+      }
+
+      function lockAdmin() {
+        setAdminUnlocked(false);
+        setPasswordInput("");
+        try {
+          sessionStorage.removeItem(ADMIN_AUTH_KEY);
+        } catch {}
+        setMode("site");
+      }
+
+      function handleDownloadIndexHtml() {
+        const htmlString = buildExportableHtml({
+          settings: draftSettings,
+          recent,
+          songs,
+          videos,
+          news,
+          schedule,
+          team,
+          partners
+        });
+        const blob = new Blob([htmlString], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "index.html";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        setNotice("Arquivo index.html gerado e baixado. Pronto para subir no GitHub.");
+      }
+
+      async function playStream(url, label) {
+        const el = audioRef.current;
+        if (!el) {
+          setPlayerStatus("O player não carregou. Recarregue a página e tente de novo.");
+          return;
+        }
+        try {
+          el.pause();
+          el.src = url;
+          el.load();
+          setPlayerStatus("Conectando com a rádio…");
+          setNowPlaying(label);
+          await el.play();
+          setPlaying(true);
+          setPlayerStatus("Tocando agora");
+        } catch {
+          setPlaying(false);
+          setPlayerStatus("Não foi possível tocar agora. Aperte o play de novo ou toque em Recarregar stream.");
+        }
+      }
+
+      async function togglePlay() {
+        if (playing) {
+          audioRef.current?.pause();
+          setPlaying(false);
+          setPlayerStatus("Pausado. Aperte o play para voltar.");
+        } else {
+          await playStream(activeSourceUrl, "Rádio Pindaí FM • Ao vivo");
+        }
+      }
+
+      async function reloadStream() {
+        setPlayerStatus("Recarregando o stream…");
+        await playStream(activeSourceUrl, nowPlaying || "Rádio Pindaí FM • Ao vivo");
+      }
+
+      function chooseSource(key, label) {
+        setSource(key);
+        const nextUrl = key === "principal" ? settings.principal : key === "zeno" ? settings.zeno : settings.mytuner;
+        playStream(nextUrl, `Rádio Pindaí FM • ${label}`);
+      }
+
+      function playTrack(track) {
+        playStream(track.audio || activeSourceUrl, `${track.title} • ${track.artist}`);
+      }
+
+      async function saveSettings(e) {
+        e.preventDefault();
+        setBusy(true);
+        setNotice("");
+        setErrorMsg("");
+        try {
+          const normalized = { ...draftSettings, principal: normalizePrincipal(draftSettings.principal) };
+          if (settingsId) {
+            await callAction("records.replace", { collection: "radio_settings", id: settingsId, value: normalized });
+          } else {
+            const created = await callAction("records.create", { collection: "radio_settings", value: normalized });
+            setSettingsId(created.id);
+          }
+          setSettings(normalized);
+          setDraftSettings(normalized);
+          setNotice("Configurações salvas. O site já está atualizado.");
+        } catch (err) {
+          setErrorMsg(err.message || "Não foi possível salvar.");
+        }
+        setBusy(false);
+      }
+
+      async function saveItem(collection, value, editId, resetFn) {
+        setBusy(true);
+        setNotice("");
+        setErrorMsg("");
+        try {
+          if (editId) {
+            await callAction("records.replace", { collection, id: editId, value });
+          } else {
+            await callAction("records.create", { collection, value, idempotency_key: `${collection}-${Date.now()}-${Math.random()}` });
+          }
+          await loadAllData();
+          resetFn();
+          setNotice("Item salvo e já visível no site.");
+        } catch (err) {
+          setErrorMsg(err.message || "Não foi possível salvar.");
+        }
+        setBusy(false);
+      }
+
+      async function deleteItem(collection, id) {
+        if (!id) return;
+        setBusy(true);
+        try {
+          await callAction("records.delete", { collection, id });
+          await loadAllData();
+          setNotice("Item excluído.");
+        } catch {
+          setErrorMsg("Não foi possível excluir.");
+        }
+        setBusy(false);
+      }
+
+      const stats = useMemo(() => [
+        { n: String(schedule.length), label: "programas na grade" },
+        { n: String(team.length), label: "pessoas na equipe" },
+        { n: String(videos.length), label: "vídeos em destaque" },
+        { n: String(news.length), label: "notícias de Pindaí" }
+      ], [schedule, team, videos, news]);
+
+      const tabs = ["streamings", "recentes", "equipe", "grade", "parceiros", "videos", "noticias", "musicas", "capa", "config"];
+      const tabLabel = (t) => ({
+        streamings: "Streamings",
+        recentes: "Últimas Tocadas",
+        equipe: "Equipe",
+        grade: "Grade",
+        parceiros: "Parceiros",
+        videos: "Top Vídeos",
+        noticias: "Notícias",
+        musicas: "Top Músicas",
+        capa: "Capa / Imagens",
+        config: "Configurações"
+      }[t] || "Configurações");
+
+      if (mode === "admin") {
+        if (!adminUnlocked) {
+          return (
+            <div style={{ boxSizing: "border-box", paddingTop: "var(--safe-area-inset-top)" }} className="min-h-screen bg-[#f6f1e8] text-[#111] flex items-center justify-center p-4">
+              <div className="bg-white border border-[#d9d0c3] rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-lg">
+                <p className="text-[11px] tracking-[0.22em] text-[#e11d2e] font-extrabold">88,9 PINDAÍ FM</p>
+                <h1 className="text-3xl font-extrabold mt-1">Acesso Restrito</h1>
+                <p className="text-sm text-zinc-600 mt-2">Digite a senha do painel administrativo para editar conteúdos ou baixar o <code>index.html</code>.</p>
+                <form onSubmit={handlePasswordSubmit} className="space-y-4 mt-5">
+                  <Field label="Senha do painel" help="Informe a senha de acesso para continuar.">
+                    <input
+                      type="password"
+                      required
+                      value={passwordInput}
+                      onChange={(e) => setPasswordInput(e.target.value)}
+                      placeholder="Digite a senha"
+                      className="field"
+                    />
+                  </Field>
+                  {authError && <p className="text-sm font-bold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{authError}</p>}
+                  <div className="flex gap-2 flex-wrap">
+                    <button type="submit" className="btn-red">Entrar no painel</button>
+                    <button type="button" onClick={() => setMode("site")} className="btn-ghost">Voltar ao site</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          );
+        }
+
+        return (
+          <div data-safe-area-inset-root="true" style={{ boxSizing: "border-box", paddingTop: "var(--safe-area-inset-top)", minHeight: "100vh", background: "#f6f1e8", color: "#111" }} className="overflow-x-clip">
+            <header data-safe-area-sticky-top="true" style={{ top: "var(--safe-area-inset-top)" }} className="sticky z-30 bg-[#111] text-white shadow-lg">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <RadioLogo logoUrl={draftSettings.logoUrl} />
+                  <div>
+                    <div className="text-[11px] tracking-[0.22em] text-[#ffc531] font-bold">88,9 RÁDIO PINDAÍ FM</div>
+                    <h1 className="text-2xl sm:text-3xl leading-none font-extrabold">PAINEL ADMIN</h1>
+                  </div>
+                </div>
+                <div className="flex gap-2 flex-wrap">
+                  <button type="button" onClick={handleDownloadIndexHtml} className="bg-[#16a34a] text-white px-4 py-2 rounded-full text-sm font-extrabold cursor-pointer">
+                    Baixar index.html
+                  </button>
+                  <button type="button" onClick={() => setMode("site")} className="bg-white text-black px-4 py-2 rounded-full text-sm font-bold cursor-pointer">
+                    Ver site
+                  </button>
+                  <button type="button" onClick={lockAdmin} className="border border-white/30 px-4 py-2 rounded-full text-sm cursor-pointer">
+                    Sair do painel
+                  </button>
+                </div>
+              </div>
+              <nav className="max-w-7xl mx-auto px-3 sm:px-6 pb-3 flex gap-2 overflow-x-auto no-scrollbar">
+                {tabs.map((item) => (
+                  <button
+                    key={item}
+                    type="button"
+                    onClick={() => setTab(item)}
+                    className={`whitespace-nowrap px-4 py-2 rounded-full text-sm font-bold cursor-pointer ${
+                      tab === item ? "bg-[#e11d2e] text-white" : "bg-white/10 text-white"
+                    }`}
+                  >
+                    {tabLabel(item)}
+                  </button>
+                ))}
+              </nav>
+            </header>
+
+            <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+              {notice && <div className="mb-4 bg-green-100 border border-green-300 text-green-900 px-4 py-3 rounded-xl text-sm">{notice}</div>}
+              {errorMsg && <div className="mb-4 bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-xl text-sm">{errorMsg}</div>}
+
+              {tab === "streamings" && (
+                <AdminCard title="Streamings" intro="O Streaming Principal usa exatamente o endereço que funciona no navegador. Não apague as duas barras no final. Os outros dois continuam editáveis.">
+                  <form onSubmit={saveSettings} className="space-y-4">
+                    <Field label="Streaming Principal" help="Endereço exato: https://stm19.voxhd.com.br:12120/stream// — com duas barras no final.">
+                      <input required value={draftSettings.principal} onChange={(e) => setDraftSettings({ ...draftSettings, principal: e.target.value })} className="field" />
+                    </Field>
+                    <Field label="Zeno Rádio • Plano B" help="Cole aqui o link do Zeno Rádio. Use quando o streaming principal falhar.">
+                      <input required value={draftSettings.zeno} onChange={(e) => setDraftSettings({ ...draftSettings, zeno: e.target.value })} className="field" />
+                    </Field>
+                    <Field label="MyTuner Radio" help="Cole aqui o link do MyTuner Radio. Terceira opção para não ficar sem transmitir.">
+                      <input required value={draftSettings.mytuner} onChange={(e) => setDraftSettings({ ...draftSettings, mytuner: e.target.value })} className="field" />
+                    </Field>
+                    <button disabled={busy} className="btn-red">Salvar streamings</button>
+                  </form>
+                </AdminCard>
+              )}
+
+              {tab === "capa" && (
+                <AdminCard title="Capa / Imagens" intro="Edite o slogan principal, logo e textos da capa do site.">
+                  <form onSubmit={saveSettings} className="space-y-4">
+                    <Field label="Título / Slogan da capa" help="Frase principal da capa.">
+                      <input required value={draftSettings.coverTitle} onChange={(e) => setDraftSettings({ ...draftSettings, coverTitle: e.target.value })} className="field" />
+                    </Field>
+                    <Field label="Subtítulo da capa" help="Frase menor logo abaixo do título.">
+                      <input value={draftSettings.coverSubtitle} onChange={(e) => setDraftSettings({ ...draftSettings, coverSubtitle: e.target.value })} className="field" />
+                    </Field>
+                    <Field label="Texto da capa" help="Um resumo curto para convidar quem está visitando o site.">
+                      <textarea rows={3} value={draftSettings.coverText} onChange={(e) => setDraftSettings({ ...draftSettings, coverText: e.target.value })} className="field" />
+                    </Field>
+                    <Field label="URL da logo (opcional)" help="Se deixar em branco, o site usa o emblema oficial 88,9 FM da rádio.">
+                      <input value={draftSettings.logoUrl || ""} onChange={(e) => setDraftSettings({ ...draftSettings, logoUrl: e.target.value })} placeholder="https://..." className="field" />
+                    </Field>
+                    <div className="flex items-center gap-3 bg-zinc-50 border rounded-xl p-3">
+                      <RadioLogo logoUrl={draftSettings.logoUrl} />
+                      <span className="text-sm text-zinc-600">Prévia da logo da rádio.</span>
+                    </div>
+                    <button disabled={busy} className="btn-red">Salvar capa</button>
+                  </form>
+                </AdminCard>
+              )}
+
+              {tab === "recentes" && (
+                <div className="grid lg:grid-cols-[420px_1fr] gap-5 items-start">
+                  <AdminCard title={editingRecentId ? "Editar música tocada" : "Adicionar música tocada"} intro="Essa lista aparece em Últimas Tocadas, logo abaixo do player.">
+                    <form onSubmit={(e) => { e.preventDefault(); saveItem("radio_recent", recentForm, editingRecentId, () => { setRecentForm({ title: "", artist: "", audio: "" }); setEditingRecentId(null); }); }} className="space-y-4">
+                      <Field label="Nome da música" help="Ex: Chuva no Sertão">
+                        <input required value={recentForm.title} onChange={(e) => setRecentForm({ ...recentForm, title: e.target.value })} className="field" />
+                      </Field>
+                      <Field label="Artista" help="Quem canta ou toca a música.">
+                        <input required value={recentForm.artist} onChange={(e) => setRecentForm({ ...recentForm, artist: e.target.value })} className="field" />
+                      </Field>
+                      <Field label="Link de áudio (opcional)" help="Se ficar em branco, toca o streaming principal.">
+                        <input value={recentForm.audio} onChange={(e) => setRecentForm({ ...recentForm, audio: e.target.value })} className="field" />
+                      </Field>
+                      <div className="flex gap-2 flex-wrap">
+                        <button disabled={busy} className="btn-red">{editingRecentId ? "Salvar alteração" : "Adicionar"}</button>
+                        {editingRecentId && <button type="button" onClick={() => { setEditingRecentId(null); setRecentForm({ title: "", artist: "", audio: "" }); }} className="btn-ghost">Cancelar</button>}
+                      </div>
+                    </form>
+                  </AdminCard>
+                  <div className="space-y-3">
+                    {recent.map((item, idx) => (
+                      <div key={item.id || idx} className="bg-white p-4 rounded-2xl border flex items-center gap-3">
+                        <div className="w-12 h-12 bg-[#e11d2e] text-white grid place-items-center rounded-xl font-black shrink-0">{getInitials(item.title)}</div>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-bold truncate">{item.title}</p>
+                          <p className="text-sm text-zinc-500">{item.artist}</p>
+                        </div>
+                        <button onClick={() => { setRecentForm(item); setEditingRecentId(item.id || null); }} className="icon-btn" aria-label="Editar música tocada"><Pencil size={17} /></button>
+                        <button onClick={() => deleteItem("radio_recent", item.id)} className="icon-btn text-red-600" aria-label="Excluir música tocada"><Trash2 size={17} /></button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {tab === "musicas" && (
+                <div className="grid lg:grid-cols-[420px_1fr] gap-5 items-start">
+                  <AdminCard title={editingSongId ? "Editar música" : "Adicionar música"} intro="Preencha e salve. A música entra na lista do Top Músicas do site.">
+                    <form onSubmit={(e) => { e.preventDefault(); saveItem("radio_songs", songForm, editingSongId, () => { setSongForm({ title: "", artist: "", audio: "" }); setEditingSongId(null); }); }} className="space-y-4">
+                      <Field label="Nome da música" help="Ex: Chuva no Sertão">
+                        <input required value={songForm.title} onChange={(e) => setSongForm({ ...songForm, title: e.target.value })} className="field" />
+                      </Field>
+                      <Field label="Artista" help="Quem canta ou toca a música.">
+                        <input required value={songForm.artist} onChange={(e) => setSongForm({ ...songForm, artist: e.target.value })} className="field" />
+                      </Field>
+                      <Field label="Link de áudio (opcional)" help="Se ficar em branco, toca o streaming principal.">
+                        <input value={songForm.audio} onChange={(e) => setSongForm({ ...songForm, audio: e.target.value })} className="field" />
+                      </Field>
+                      <div className="flex gap-2 flex-wrap">
+                        <button disabled={busy} className="btn-red">{editingSongId ? "Salvar alteração" : "Adicionar música"}</button>
+                        {editingSongId && <button type="button" onClick={() => { setEditingSongId(null); setSongForm({ title: "", artist: "", audio: "" }); }} className="btn-ghost">Cancelar</button>}
+                      </div>
+                    </form>
+                  </AdminCard>
+                  <div className="space-y-3">
+                    {songs.map((item, idx) => (
+                      <div key={item.id || idx} className="bg-white p-4 rounded-2xl border flex items-center gap-3">
+                        <div className="w-12 h-12 bg-[#e11d2e] text-white grid place-items-center rounded-xl font-black shrink-0">{getInitials(item.title)}</div>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-bold truncate">{item.title}</p>
+                          <p className="text-sm text-zinc-500">{item.artist}</p>
+                        </div>
+                        <button onClick={() => { setSongForm(item); setEditingSongId(item.id || null); }} className="icon-btn" aria-label="Editar música"><Pencil size={17} /></button>
+                        <button onClick={() => deleteItem("radio_songs", item.id)} className="icon-btn text-red-600" aria-label="Excluir música"><Trash2 size={17} /></button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {tab === "equipe" && (
+                <div className="grid lg:grid-cols-[420px_1fr] gap-5 items-start">
+                  <AdminCard title={editingTeamId ? "Editar pessoa da equipe" : "Adicionar pessoa da equipe"} intro="A equipe nasce da grade, mas aqui você pode incluir, corrigir ou excluir cada pessoa.">
+                    <form onSubmit={(e) => { e.preventDefault(); saveItem("radio_team", teamForm, editingTeamId, () => { setTeamForm({ name: "", program: "", time: "" }); setEditingTeamId(null); }); }} className="space-y-4">
+                      <Field label="Nome" help="Ex: Cleber Sales">
+                        <input required value={teamForm.name} onChange={(e) => setTeamForm({ ...teamForm, name: e.target.value })} className="field" />
+                      </Field>
+                      <Field label="Programa" help="Ex: Baú Sertanejo">
+                        <input required value={teamForm.program} onChange={(e) => setTeamForm({ ...teamForm, program: e.target.value })} className="field" />
+                      </Field>
+                      <Field label="Horário" help="Ex: 05:00–07:00">
+                        <input required value={teamForm.time} onChange={(e) => setTeamForm({ ...teamForm, time: e.target.value })} className="field" />
+                      </Field>
+                      <div className="flex gap-2 flex-wrap">
+                        <button disabled={busy} className="btn-red">{editingTeamId ? "Salvar alteração" : "Adicionar à equipe"}</button>
+                        {editingTeamId && <button type="button" onClick={() => { setEditingTeamId(null); setTeamForm({ name: "", program: "", time: "" }); }} className="btn-ghost">Cancelar</button>}
+                      </div>
+                    </form>
+                  </AdminCard>
+                  <div className="space-y-3">
+                    {team.map((item, idx) => (
+                      <div key={item.id || idx} className="bg-white p-4 rounded-2xl border flex items-center gap-3">
+                        <div className="w-12 h-12 bg-black text-white grid place-items-center rounded-full font-black shrink-0">{getInitials(item.name)}</div>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-bold truncate">{item.name}</p>
+                          <p className="text-sm text-zinc-500">{item.program} • {item.time}</p>
+                        </div>
+                        <button onClick={() => { setTeamForm(item); setEditingTeamId(item.id || null); }} className="icon-btn" aria-label="Editar pessoa da equipe"><Pencil size={17} /></button>
+                        <button onClick={() => deleteItem("radio_team", item.id)} className="icon-btn text-red-600" aria-label="Excluir pessoa da equipe"><Trash2 size={17} /></button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {tab === "grade" && (
+                <div className="grid lg:grid-cols-[420px_1fr] gap-5 items-start">
+                  <AdminCard title={editingScheduleId ? "Editar programa" : "Adicionar programa"} intro="A grade aparece no site com o programa do momento em destaque, no horário de Pindaí.">
+                    <form onSubmit={(e) => { e.preventDefault(); saveItem("radio_schedule", scheduleForm, editingScheduleId, () => { setScheduleForm({ start: "05:00", end: "07:00", name: "", host: "" }); setEditingScheduleId(null); }); }} className="space-y-4">
+                      <div className="grid grid-cols-2 gap-3">
+                        <Field label="Começa" help="Ex: 05:00">
+                          <input required type="time" value={scheduleForm.start} onChange={(e) => setScheduleForm({ ...scheduleForm, start: e.target.value })} className="field" />
+                        </Field>
+                        <Field label="Termina" help="Ex: 07:00">
+                          <input required type="time" value={scheduleForm.end} onChange={(e) => setScheduleForm({ ...scheduleForm, end: e.target.value })} className="field" />
+                        </Field>
+                      </div>
+                      <Field label="Nome do programa" help="Ex: Baú Sertanejo">
+                        <input required value={scheduleForm.name} onChange={(e) => setScheduleForm({ ...scheduleForm, name: e.target.value })} className="field" />
+                      </Field>
+                      <Field label="Quem apresenta" help="Ex: Cleber Sales">
+                        <input required value={scheduleForm.host} onChange={(e) => setScheduleForm({ ...scheduleForm, host: e.target.value })} className="field" />
+                      </Field>
+                      <div className="flex gap-2 flex-wrap">
+                        <button disabled={busy} className="btn-red">{editingScheduleId ? "Salvar alteração" : "Adicionar programa"}</button>
+                        {editingScheduleId && <button type="button" onClick={() => { setEditingScheduleId(null); setScheduleForm({ start: "05:00", end: "07:00", name: "", host: "" }); }} className="btn-ghost">Cancelar</button>}
+                      </div>
+                    </form>
+                  </AdminCard>
+                  <div className="space-y-3">
+                    {schedule.map((item, idx) => (
+                      <div key={item.id || idx} className="bg-white p-4 rounded-2xl border flex items-center gap-3">
+                        <span className="bg-black text-white px-3 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap">{item.start}–{item.end}</span>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-bold truncate">{item.name}</p>
+                          <p className="text-sm text-zinc-500">{item.host}</p>
+                        </div>
+                        <button onClick={() => { setScheduleForm(item); setEditingScheduleId(item.id || null); }} className="icon-btn" aria-label="Editar programa"><Pencil size={17} /></button>
+                        <button onClick={() => deleteItem("radio_schedule", item.id)} className="icon-btn text-red-600" aria-label="Excluir programa"><Trash2 size={17} /></button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {tab === "parceiros" && (
+                <div className="grid lg:grid-cols-[420px_1fr] gap-5 items-start">
+                  <AdminCard title={editingPartnerId ? "Editar parceiro" : "Adicionar parceiro"} intro="Os parceiros aparecem no carrossel do site com botão direto para o WhatsApp.">
+                    <form onSubmit={(e) => { e.preventDefault(); saveItem("radio_partners", partnerForm, editingPartnerId, () => { setPartnerForm({ name: "", whatsapp: "", text: "", color: "#e11d2e" }); setEditingPartnerId(null); }); }} className="space-y-4">
+                      <Field label="Nome da empresa" help="Ex: Mercado Exemplo">
+                        <input required value={partnerForm.name} onChange={(e) => setPartnerForm({ ...partnerForm, name: e.target.value })} className="field" />
+                      </Field>
+                      <Field label="WhatsApp do parceiro" help="Só números, com DDD. Ex: 5577991000001">
+                        <input required inputMode="numeric" value={partnerForm.whatsapp} onChange={(e) => setPartnerForm({ ...partnerForm, whatsapp: e.target.value.replace(/\D/g, "") })} className="field" />
+                      </Field>
+                      <Field label="Texto curto" help="Uma frase sobre o parceiro.">
+                        <textarea rows={2} value={partnerForm.text} onChange={(e) => setPartnerForm({ ...partnerForm, text: e.target.value })} className="field" />
+                      </Field>
+                      <Field label="Cor do círculo com as iniciais" help="Escolha a cor que aparece no card do parceiro.">
+                        <select value={partnerForm.color} onChange={(e) => setPartnerForm({ ...partnerForm, color: e.target.value })} className="field">
+                          {PARTNER_COLORS.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+                        </select>
+                      </Field>
+                      <div className="flex items-center gap-3 bg-zinc-50 border rounded-xl p-3">
+                        <span className="w-12 h-12 rounded-full text-white grid place-items-center font-black shrink-0" style={{ background: partnerForm.color }}>{getInitials(partnerForm.name || "Parceiro")}</span>
+                        <span className="text-sm text-zinc-600">Prévia do círculo que aparece no site.</span>
+                      </div>
+                      <div className="flex gap-2 flex-wrap">
+                        <button disabled={busy} className="btn-red">{editingPartnerId ? "Salvar alteração" : "Adicionar parceiro"}</button>
+                        {editingPartnerId && <button type="button" onClick={() => { setEditingPartnerId(null); setPartnerForm({ name: "", whatsapp: "", text: "", color: "#e11d2e" }); }} className="btn-ghost">Cancelar</button>}
+                      </div>
+                    </form>
+                  </AdminCard>
+                  <div className="space-y-3">
+                    {partners.map((item, idx) => (
+                      <div key={item.id || idx} className="bg-white p-4 rounded-2xl border flex items-center gap-3">
+                        <div className="w-12 h-12 rounded-full text-white grid place-items-center font-black shrink-0" style={{ background: item.color || "#e11d2e" }}>{getInitials(item.name)}</div>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-bold truncate">{item.name}</p>
+                          <p className="text-sm text-zinc-500 truncate">{item.text}</p>
+                          <p className="text-xs text-zinc-400">{item.whatsapp}</p>
+                        </div>
+                        <button onClick={() => { setPartnerForm(item); setEditingPartnerId(item.id || null); }} className="icon-btn" aria-label="Editar parceiro"><Pencil size={17} /></button>
+                        <button onClick={() => deleteItem("radio_partners", item.id)} className="icon-btn text-red-600" aria-label="Excluir parceiro"><Trash2 size={17} /></button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {tab === "videos" && (
+                <div className="grid lg:grid-cols-[420px_1fr] gap-5 items-start">
+                  <AdminCard title={editingVideoId ? "Editar vídeo" : "Adicionar vídeo"} intro="Cole o link do YouTube. O site abre o vídeo no YouTube ao clicar.">
+                    <form onSubmit={(e) => { e.preventDefault(); saveItem("radio_videos", videoForm, editingVideoId, () => { setVideoForm({ title: "", youtube: "", desc: "" }); setEditingVideoId(null); }); }} className="space-y-4">
+                      <Field label="Título do vídeo" help="O que aparece embaixo da miniatura.">
+                        <input required value={videoForm.title} onChange={(e) => setVideoForm({ ...videoForm, title: e.target.value })} className="field" />
+                      </Field>
+                      <Field label="Link do YouTube" help="Cole o link normal do YouTube. Aceita youtu.be também.">
+                        <input required value={videoForm.youtube} onChange={(e) => setVideoForm({ ...videoForm, youtube: e.target.value })} className="field" />
+                      </Field>
+                      <Field label="Descrição curta" help="Uma frase sobre o vídeo.">
+                        <textarea rows={2} value={videoForm.desc} onChange={(e) => setVideoForm({ ...videoForm, desc: e.target.value })} className="field" />
+                      </Field>
+                      <div className="flex gap-2 flex-wrap">
+                        <button disabled={busy} className="btn-red">{editingVideoId ? "Salvar alteração" : "Adicionar vídeo"}</button>
+                        {editingVideoId && <button type="button" onClick={() => { setEditingVideoId(null); setVideoForm({ title: "", youtube: "", desc: "" }); }} className="btn-ghost">Cancelar</button>}
+                      </div>
+                    </form>
+                  </AdminCard>
+                  <div className="space-y-3">
+                    {videos.map((item, idx) => (
+                      <div key={item.id || idx} className="bg-white p-4 rounded-2xl border flex gap-3">
+                        <div className="w-24 h-16 bg-black text-white grid place-items-center rounded-lg shrink-0"><Play size={22} /></div>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-bold leading-tight">{item.title}</p>
+                          <p className="text-sm text-zinc-500 line-clamp-2">{item.desc}</p>
+                          <p className="text-xs text-zinc-400 break-all">{item.youtube}</p>
+                        </div>
+                        <button onClick={() => { setVideoForm(item); setEditingVideoId(item.id || null); }} className="icon-btn h-fit" aria-label="Editar vídeo"><Pencil size={17} /></button>
+                        <button onClick={() => deleteItem("radio_videos", item.id)} className="icon-btn text-red-600 h-fit" aria-label="Excluir vídeo"><Trash2 size={17} /></button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {tab === "noticias" && (
+                <div className="grid lg:grid-cols-[420px_1fr] gap-5 items-start">
+                  <AdminCard title={editingNewsId ? "Editar notícia" : "Adicionar notícia"} intro="Escreva com suas palavras. A notícia aparece na seção Notícias de Pindaí.">
+                    <form onSubmit={(e) => { e.preventDefault(); saveItem("radio_news", newsForm, editingNewsId, () => { setNewsForm({ title: "", text: "", date: "" }); setEditingNewsId(null); }); }} className="space-y-4">
+                      <Field label="Título da notícia" help="Frase que chama a atenção.">
+                        <input required value={newsForm.title} onChange={(e) => setNewsForm({ ...newsForm, title: e.target.value })} className="field" />
+                      </Field>
+                      <Field label="Quando aconteceu?" help="Ex: Hoje em Pindaí ou Nesta semana.">
+                        <input value={newsForm.date} onChange={(e) => setNewsForm({ ...newsForm, date: e.target.value })} className="field" />
+                      </Field>
+                      <Field label="Texto da notícia" help="Conte o que aconteceu, onde e para quem.">
+                        <textarea required rows={5} value={newsForm.text} onChange={(e) => setNewsForm({ ...newsForm, text: e.target.value })} className="field" />
+                      </Field>
+                      <div className="flex gap-2 flex-wrap">
+                        <button disabled={busy} className="btn-red">{editingNewsId ? "Salvar alteração" : "Publicar notícia"}</button>
+                        {editingNewsId && <button type="button" onClick={() => { setEditingNewsId(null); setNewsForm({ title: "", text: "", date: "" }); }} className="btn-ghost">Cancelar</button>}
+                      </div>
+                    </form>
+                  </AdminCard>
+                  <div className="space-y-3">
+                    {news.map((item, idx) => (
+                      <div key={item.id || idx} className="bg-white p-4 rounded-2xl border">
+                        <div className="flex justify-between gap-3">
+                          <div>
+                            <p className="text-xs text-[#e11d2e] font-bold">{item.date}</p>
+                            <p className="font-bold">{item.title}</p>
+                          </div>
+                          <div className="flex gap-1 shrink-0">
+                            <button onClick={() => { setNewsForm(item); setEditingNewsId(item.id || null); }} className="icon-btn h-fit" aria-label="Editar notícia"><Pencil size={17} /></button>
+                            <button onClick={() => deleteItem("radio_news", item.id)} className="icon-btn text-red-600 h-fit" aria-label="Excluir notícia"><Trash2 size={17} /></button>
+                          </div>
+                        </div>
+                        <p className="text-sm text-zinc-600 mt-2">{item.text}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {tab === "config" && (
+                <AdminCard title="Configurações" intro="Os contatos e redes que aparecem no site, nos Contatos e no rodapé.">
+                  <form onSubmit={saveSettings} className="space-y-4">
+                    <Field label="WhatsApp" help="Só números, com DDD. Ex: 5577991571909">
+                      <input required value={draftSettings.whatsapp} onChange={(e) => setDraftSettings({ ...draftSettings, whatsapp: e.target.value })} className="field" />
+                    </Field>
+                    <Field label="Site oficial" help="Ex: https://www.pindaifm.com.br">
+                      <input value={draftSettings.website} onChange={(e) => setDraftSettings({ ...draftSettings, website: e.target.value })} className="field" />
+                    </Field>
+                    <Field label="Instagram" help="Só o nome do perfil, sem @. Ex: radiopindaifm">
+                      <input value={draftSettings.instagram} onChange={(e) => setDraftSettings({ ...draftSettings, instagram: e.target.value })} className="field" />
+                    </Field>
+                    <Field label="Facebook" help="Nome da página no Facebook. Ex: pindaiFM">
+                      <input value={draftSettings.facebook} onChange={(e) => setDraftSettings({ ...draftSettings, facebook: e.target.value })} className="field" />
+                    </Field>
+                    <Field label="Twitter / X" help="Só o nome do perfil, sem @. Ex: pindaiF">
+                      <input value={draftSettings.twitter} onChange={(e) => setDraftSettings({ ...draftSettings, twitter: e.target.value })} className="field" />
+                    </Field>
+                    <Field label="Telegram" help="Só o nome do canal, sem @. Ex: pindaifm">
+                      <input value={draftSettings.telegram} onChange={(e) => setDraftSettings({ ...draftSettings, telegram: e.target.value })} className="field" />
+                    </Field>
+                    <Field label="YouTube" help="Link completo do canal da rádio.">
+                      <input value={draftSettings.youtube} onChange={(e) => setDraftSettings({ ...draftSettings, youtube: e.target.value })} className="field" />
+                    </Field>
+                    <Field label="Nome do projeto local" help="Nome que aparece no rodapé.">
+                      <input value={draftSettings.conecta} onChange={(e) => setDraftSettings({ ...draftSettings, conecta: e.target.value })} className="field" />
+                    </Field>
+                    <button disabled={busy} className="btn-red">Salvar configurações</button>
+                  </form>
+                </AdminCard>
+              )}
+            </main>
+          </div>
+        );
+      }
+
+      return (
+        <div data-safe-area-inset-root="true" style={{ boxSizing: "border-box", paddingTop: "var(--safe-area-inset-top)", minHeight: "100vh", background: "#0a0a0c", color: "#fff" }} className="overflow-x-clip">
+          <header data-safe-area-sticky-top="true" style={{ top: "var(--safe-area-inset-top)" }} className="sticky z-30 bg-[#0a0a0c]/95 backdrop-blur border-b border-white/10">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+              <a href="#top" className="flex items-center gap-3 min-w-0">
+                <RadioLogo logoUrl={settings.logoUrl} />
+                <div className="min-w-0">
+                  <p className="display font-extrabold text-xl sm:text-2xl leading-none truncate">
+                    RÁDIO PINDAÍ <span className="text-[#e11d2e]">FM</span>
+                  </p>
+                  <p className="text-[10px] tracking-[0.22em] text-zinc-400">PINDAÍ • BAHIA • AO VIVO</p>
+                </div>
+              </a>
+
+              <nav className="hidden lg:flex items-center gap-6 text-sm font-semibold text-zinc-300">
+                <a href="#tocadas" className="hover:text-white">Últimas Tocadas</a>
+                <a href="#programacao" className="hover:text-white">Grade</a>
+                <a href="#equipe" className="hover:text-white">Equipe</a>
+                <a href="#parceiros" className="hover:text-white">Parceiros</a>
+                <a href="#videos" className="hover:text-white">Vídeos</a>
+                <a href="#noticias" className="hover:text-white">Notícias</a>
+                <a href="#musicas" className="hover:text-white">Top Músicas</a>
+                <a href="#contatos" className="hover:text-white">Contatos</a>
+              </nav>
+
+              <div className="flex items-center gap-2">
+                <span className="hidden md:inline-flex items-center gap-2 bg-[#e11d2e] px-3 py-1.5 rounded-full text-xs font-extrabold">
+                  <span className="w-2 h-2 bg-white rounded-full animate-pulse" />
+                  AO VIVO
+                </span>
+                <button type="button" onClick={openAdmin} className="bg-white text-black px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-bold cursor-pointer">
+                  Painel Admin
+                </button>
+              </div>
+            </div>
+          </header>
+
+          <main id="top">
+            <section className="relative overflow-hidden">
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_10%,rgba(225,29,46,.42),transparent_45%),radial-gradient(circle_at_85%_80%,rgba(255,197,49,.18),transparent_40%)]" />
+              <div
+                className="absolute inset-0 opacity-[0.12]"
+                style={{
+                  backgroundImage: "linear-gradient(rgba(255,255,255,.18) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.18) 1px, transparent 1px)",
+                  backgroundSize: "48px 48px"
+                }}
+              />
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 grid lg:grid-cols-[1.05fr_.95fr] gap-6 lg:gap-8 items-stretch relative">
+                <div className="flex flex-col justify-center">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-2 bg-white/10 border border-white/20 px-3 py-1.5 rounded-full text-xs font-bold">
+                      <Sparkles size={14} className="text-[#ffc531]" />
+                      RÁDIO POPULAR DO INTERIOR DA BAHIA
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 bg-[#e11d2e] px-3 py-1.5 rounded-full text-xs font-extrabold">
+                      <Zap size={13} />
+                      24H NO AR
+                    </span>
+                  </div>
+
+                  <h1 className="display text-[clamp(2.6rem,7vw,5.2rem)] leading-[0.88] font-extrabold mt-5 [overflow-wrap:anywhere]">
+                    {settings.coverTitle}
+                  </h1>
+                  <p className="text-zinc-300 mt-4 max-w-xl text-base sm:text-lg">{settings.coverSubtitle}</p>
+                  <p className="text-zinc-400 mt-2 max-w-xl text-sm sm:text-base">{settings.coverText}</p>
+
+                  {currentShow && (
+                    <div className="mt-5 bg-[#e11d2e] rounded-2xl px-4 py-3 flex flex-wrap items-center gap-3">
+                      <span className="inline-flex items-center gap-2 bg-white text-[#e11d2e] px-3 py-1 rounded-full text-xs font-extrabold">
+                        <span className="w-2 h-2 bg-[#e11d2e] rounded-full animate-pulse" />
+                        NO AR AGORA
+                      </span>
+                      <span className="font-extrabold">{currentShow.name}</span>
+                      <span className="text-white/90 text-sm">com {currentShow.host} • {currentShow.start}–{currentShow.end}</span>
+                    </div>
+                  )}
+
+                  <div className="flex items-end gap-2 h-12 mt-6" aria-hidden="true">
+                    {[22, 38, 18, 44, 30, 48, 26, 40, 20, 34, 46, 28].map((h, idx) => (
+                      <span
+                        key={idx}
+                        className={`w-1.5 rounded-full bg-gradient-to-t from-[#e11d2e] to-[#ffc531] ${playing ? "eq-bar" : ""}`}
+                        style={{ height: playing ? undefined : h, animationDelay: `${idx * 0.09}s` }}
+                      />
+                    ))}
+                    <span className="text-xs text-zinc-400 ml-2 pb-1 font-bold tracking-widest">
+                      {playing ? "TOCANDO AGORA" : "APERTE O PLAY"}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap gap-3 mt-5">
+                    <button
+                      type="button"
+                      onClick={togglePlay}
+                      className="bg-[#e11d2e] px-6 py-3.5 rounded-full font-extrabold flex items-center gap-2 shadow-[0_10px_30px_rgba(225,29,46,.4)] cursor-pointer"
+                    >
+                      {playing ? <Pause size={20} /> : <Play size={20} />}
+                      {playing ? "PAUSAR RÁDIO" : "OUVIR AGORA"}
+                    </button>
+                    <a href="#pedidos" className="border border-white/30 px-6 py-3.5 rounded-full font-bold">Pedir música</a>
+                    <a href="#programacao" className="px-2 py-3.5 font-bold text-sm inline-flex items-center gap-1">
+                      Ver programação <ChevronRight size={16} />
+                    </a>
+                  </div>
+
+                  <p role="status" className="text-sm font-bold mt-3 text-[#ffc531]">{playerStatus}</p>
+
+                  <div className="flex gap-6 mt-7 flex-wrap border-t border-white/10 pt-5">
+                    {stats.map((stItem, idx) => (
+                      <div key={idx}>
+                        <p className="display text-3xl font-extrabold leading-none">{stItem.n}</p>
+                        <p className="text-zinc-400 text-xs mt-1">{stItem.label}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <RadioPlayer
+                  playing={playing}
+                  onTogglePlay={togglePlay}
+                  onReload={reloadStream}
+                  playerStatus={playerStatus}
+                  volume={volume}
+                  setVolume={setVolume}
+                  muted={muted}
+                  setMuted={setMuted}
+                  source={source}
+                  chooseSource={chooseSource}
+                  sourceLabel={activeSourceLabel}
+                  nowPlaying={nowPlaying}
+                  audioRef={audioRef}
+                  sourceUrl={activeSourceUrl}
+                  logoUrl={settings.logoUrl}
+                />
+              </div>
+            </section>
+
+            <div className="bg-[#ffc531] text-black">
+              <p className="max-w-7xl mx-auto px-4 sm:px-6 py-3 text-center font-extrabold text-sm leading-snug [overflow-wrap:anywhere]">
+                MANDA SEU ALÔ NO WHATSAPP (77) 99157-1909 • PEÇA SUA MÚSICA • PINDAÍ • BAHIA • FORRÓ • SERTANEJO • GOSPEL
+              </p>
+            </div>
+
+            <section id="tocadas" className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+              <SectionHeader kicker="ACABOU DE TOCAR" title="Últimas Tocadas" icon={<Music2 />} dark />
+              {loading && <p className="text-sm text-zinc-400">Carregando conteúdo salvo…</p>}
+              <div className="bg-[#121215] border border-white/10 rounded-[1.8rem] overflow-hidden divide-y divide-white/5">
+                {recent.map((track, idx) => (
+                  <div key={track.id || idx} className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 hover:bg-white/5">
+                    <span className="display text-3xl sm:text-4xl font-extrabold w-10 text-center text-zinc-600">{String(idx + 1).padStart(2, "0")}</span>
+                    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-[#e11d2e] to-[#3a060d] grid place-items-center font-black text-lg shrink-0">{getInitials(track.title)}</div>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-bold leading-tight truncate">{track.title}</p>
+                      <p className="text-zinc-400 text-sm truncate">{track.artist}</p>
+                    </div>
+                    <button onClick={() => playTrack(track)} className="w-11 h-11 shrink-0 bg-white text-black rounded-full grid place-items-center font-bold cursor-pointer" aria-label={`Tocar ${track.title}`}>
+                      <Play className="ml-0.5" size={19} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <section id="programacao" className="max-w-7xl mx-auto px-4 sm:px-6 pb-12 sm:pb-16">
+              <SectionHeader kicker="GRADE DA PROGRAMAÇÃO" title="Grade da Programação" icon={<CalendarDays />} dark />
+              <div className="flex flex-wrap items-center gap-2 mb-5">
+                <span className="inline-flex items-center gap-2 bg-white/10 px-3 py-1.5 rounded-full text-sm font-bold">
+                  <Clock3 size={15} />
+                  Agora em Pindaí: {getBahiaTimeString(clockNow)}
+                </span>
+                <span className="text-sm text-zinc-400">Horário de Brasília / Bahia</span>
+              </div>
+
+              {currentShow && (
+                <div className="bg-[#e11d2e] rounded-3xl p-5 sm:p-6 mb-4 flex flex-wrap items-center gap-4">
+                  <span className="inline-flex items-center gap-2 bg-white text-[#e11d2e] px-3 py-1.5 rounded-full text-xs font-extrabold">
+                    <span className="w-2 h-2 bg-[#e11d2e] rounded-full animate-pulse" />
+                    NO AR AGORA
+                  </span>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-2xl font-extrabold leading-tight">{currentShow.name}</h3>
+                    <p className="text-white/90">com {currentShow.host} • {currentShow.start}–{currentShow.end}</p>
+                  </div>
+                  <button type="button" onClick={togglePlay} className="bg-white text-black px-5 py-3 rounded-full font-extrabold flex items-center gap-2 cursor-pointer">
+                    <Play size={18} />
+                    Ouvir agora
+                  </button>
+                </div>
+              )}
+
+              <Carousel
+                label="Carrossel da grade da programação"
+                items={schedule}
+                renderItem={(slot) => {
+                  const isLive = isShowOnAir(slot, currentMinutes);
+                  return (
+                    <article className={`rounded-3xl p-5 border h-full ${isLive ? "bg-[#e11d2e] border-[#e11d2e] text-white" : "bg-[#17171a] border-white/10"}`}>
+                      <p className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${isLive ? "bg-white text-[#e11d2e]" : "bg-white/10"}`}>
+                        <Clock3 size={13} />
+                        {slot.start} – {slot.end}
+                      </p>
+                      {isLive && (
+                        <span className="ml-2 inline-flex items-center gap-1 text-xs font-extrabold">
+                          <span className="w-2 h-2 bg-white rounded-full animate-pulse" />
+                          NO AR
+                        </span>
+                      )}
+                      <h3 className="font-bold text-xl leading-tight mt-4 [overflow-wrap:anywhere]">{slot.name}</h3>
+                      <p className={`text-sm mt-1 ${isLive ? "text-white/90" : "text-zinc-400"}`}>com {slot.host}</p>
+                    </article>
+                  );
+                }}
+              />
+            </section>
+
+            <section id="equipe" className="max-w-7xl mx-auto px-4 sm:px-6 pb-12 sm:pb-16">
+              <SectionHeader kicker="QUEM FAZ A RÁDIO" title="Nossa Equipe" icon={<Users />} dark />
+              <Carousel
+                label="Carrossel da equipe"
+                items={team}
+                renderItem={(member) => (
+                  <article className="bg-[#17171a] border border-white/10 rounded-3xl p-5 flex items-center gap-4 h-full">
+                    <div className="w-14 h-14 rounded-full bg-[#e11d2e] text-white grid place-items-center font-black text-lg shrink-0">{getInitials(member.name)}</div>
+                    <div className="min-w-0">
+                      <h3 className="font-bold text-lg leading-tight [overflow-wrap:anywhere]">{member.name}</h3>
+                      <p className="text-[#ffc531] text-sm font-bold">{member.program}</p>
+                      <p className="text-zinc-400 text-sm">{member.time}</p>
+                    </div>
+                  </article>
+                )}
+              />
+            </section>
+
+            <section id="parceiros" className="bg-[#f7f2e9] text-black">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+                <SectionHeader kicker="QUEM APOIA A NOSSA RÁDIO" title="Parceiros da Rádio" icon={<Store />} />
+                <div className="bg-[#111] text-white rounded-3xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4 mb-6">
+                  <div>
+                    <p className="flex items-center gap-2 font-extrabold text-lg">
+                      <Megaphone size={20} className="text-[#ffc531]" />
+                      Anuncie Aqui
+                    </p>
+                    <p className="text-zinc-300 text-sm mt-1 max-w-xl">
+                      Sua empresa aqui, pertinho de quem ouve a rádio todos os dias em Pindaí. Fale com a gente no WhatsApp da rádio e saiba como anunciar.
+                    </p>
+                  </div>
+                  <a href={radioWhatsappUrl} target="_blank" rel="noopener" className="bg-[#16a34a] text-white px-5 py-3 rounded-full font-extrabold flex items-center gap-2 text-sm">
+                    <MessageCircle size={18} />
+                    Quero anunciar
+                  </a>
+                </div>
+
+                <Carousel
+                  label="Carrossel de parceiros da rádio"
+                  items={partners}
+                  renderItem={(partner) => (
+                    <article className="bg-white border border-[#e8e1d8] rounded-3xl p-5 shadow-sm flex flex-col h-full">
+                      <div className="flex items-center gap-3">
+                        <span className="w-16 h-16 rounded-full text-white grid place-items-center font-black text-xl shrink-0" style={{ background: partner.color || "#e11d2e" }}>
+                          {getInitials(partner.name)}
+                        </span>
+                        <div className="min-w-0">
+                          <h3 className="font-bold text-lg leading-tight [overflow-wrap:anywhere]">{partner.name}</h3>
+                          <p className="text-xs font-bold text-[#e11d2e] tracking-wider">PARCEIRO DA RÁDIO</p>
+                        </div>
+                      </div>
+                      <p className="text-zinc-600 text-sm leading-relaxed mt-4 flex-1 [overflow-wrap:anywhere]">{partner.text}</p>
+                      <a
+                        href={`https://wa.me/${partner.whatsapp}?text=${encodeURIComponent(`Olá, ${partner.name}! Vi sua empresa no site da Rádio Pindaí FM e quero falar com vocês.`)}`}
+                        target="_blank"
+                        rel="noopener"
+                        className="mt-4 flex items-center justify-center gap-2 bg-[#16a34a] text-white py-3 rounded-full font-extrabold text-sm"
+                      >
+                        <MessageCircle size={18} />
+                        Chamar no WhatsApp
+                      </a>
+                    </article>
+                  )}
+                />
+              </div>
+            </section>
+
+            <section id="videos" className="bg-[#f7f2e9] text-black">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+                <SectionHeader kicker="ASSISTA E COMPARTILHE" title="Top Vídeos" icon={<Video />} />
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {videos.map((vid, idx) => (
+                    <article key={vid.id || idx} className="bg-white border border-[#e8e1d8] rounded-3xl overflow-hidden shadow-sm">
+                      <button type="button" onClick={() => setActiveVideo(vid)} className="w-full text-left cursor-pointer">
+                        <div className="h-44 bg-gradient-to-br from-[#e11d2e] via-[#5c0a13] to-black grid place-items-center relative text-white">
+                          <span className="w-16 h-16 bg-white text-black rounded-full grid place-items-center shadow-xl">
+                            <Play className="ml-1" size={26} />
+                          </span>
+                          <span className="absolute top-3 left-3 bg-black/70 px-2 py-1 rounded-full text-xs font-bold">VÍDEO {idx + 1}</span>
+                          <span className="absolute bottom-3 right-3 bg-black/70 px-2 py-1 rounded-full text-xs">YouTube</span>
+                        </div>
+                        <div className="p-4">
+                          <h3 className="font-bold leading-snug text-lg [overflow-wrap:anywhere]">{vid.title}</h3>
+                          <p className="text-zinc-500 text-sm mt-2 line-clamp-2">{vid.desc}</p>
+                          <span className="inline-flex items-center gap-1 text-[#e11d2e] text-sm font-bold mt-3">
+                            Assistir <ChevronRight size={16} />
+                          </span>
+                        </div>
+                      </button>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            <section id="noticias" className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+              <SectionHeader kicker="PINDAÍ EM PRIMEIRO LUGAR" title="Notícias de Pindaí" icon={<Newspaper />} dark />
+              <div className="grid md:grid-cols-3 gap-4">
+                {news.map((item, idx) => (
+                  <article key={item.id || idx} className="bg-[#17171a] border border-white/10 rounded-3xl overflow-hidden">
+                    <div className="h-28 bg-gradient-to-r from-[#e11d2e] to-[#5c0a13] text-white p-4 flex justify-between items-start">
+                      <span className="display text-4xl font-extrabold">{getInitials(item.title)}</span>
+                      <span className="bg-black/30 px-3 py-1 rounded-full text-xs font-bold">PINDAÍ</span>
+                    </div>
+                    <div className="p-5">
+                      <p className="text-xs font-bold text-[#ffc531] tracking-wider">{item.date || "Pindaí • Bahia"}</p>
+                      <h3 className="font-bold text-xl leading-tight mt-2 [overflow-wrap:anywhere]">{item.title}</h3>
+                      <p className="text-zinc-400 text-sm leading-relaxed mt-3 [overflow-wrap:anywhere]">{item.text}</p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+
+            <section id="musicas" className="max-w-7xl mx-auto px-4 sm:px-6 pb-12 sm:pb-16">
+              <SectionHeader kicker="O QUE ESTÁ TOCANDO" title="Top Músicas" icon={<ListMusic />} dark />
+              <div className="bg-[#121215] border border-white/10 rounded-[1.8rem] overflow-hidden divide-y divide-white/5">
+                {songs.map((song, idx) => {
+                  const liked = likedSongs.includes(idx);
+                  return (
+                    <div key={song.id || idx} className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 hover:bg-white/5">
+                      <span className="display text-3xl sm:text-4xl font-extrabold w-10 text-center text-zinc-600">{String(idx + 1).padStart(2, "0")}</span>
+                      <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-[#e11d2e] to-[#3a060d] grid place-items-center font-black text-lg shrink-0">{getInitials(song.title)}</div>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-bold leading-tight truncate">{song.title}</p>
+                        <p className="text-zinc-400 text-sm truncate">{song.artist}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setLikedSongs((prev) => prev.includes(idx) ? prev.filter((n) => n !== idx) : [...prev, idx])}
+                        aria-label="Curtir música"
+                        className={`p-2 rounded-full cursor-pointer ${liked ? "text-[#e11d2e]" : "text-zinc-500"}`}
+                      >
+                        <Heart size={19} fill={liked ? "currentColor" : "none"} />
+                      </button>
+                      <button type="button" onClick={() => playTrack(song)} className="w-11 h-11 shrink-0 bg-white text-black rounded-full grid place-items-center font-bold cursor-pointer" aria-label={`Tocar ${song.title}`}>
+                        <Play className="ml-0.5" size={19} />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+
+            <section id="pedidos" className="max-w-7xl mx-auto px-4 sm:px-6 pb-12 sm:pb-16">
+              <div className="bg-[#e11d2e] text-white rounded-[2rem] p-6 sm:p-10 grid md:grid-cols-2 gap-6 items-center overflow-hidden relative">
+                <div className="absolute -right-10 -bottom-10 w-48 h-48 rounded-full bg-white/10" />
+                <div>
+                  <p className="text-[#ffc531] font-extrabold tracking-widest text-xs flex items-center gap-2">
+                    <MicVocal size={15} />
+                    PEDIDOS / FALE CONOSCO
+                  </p>
+                  <h2 className="display text-4xl sm:text-5xl font-extrabold leading-none mt-3">PEDE A SUA MÚSICA AQUI</h2>
+                  <p className="mt-3 text-white/90 max-w-md">Manda o nome da música, para quem é a homenagem e a sua cidade. A gente lê no ar com carinho.</p>
+                </div>
+                <div className="bg-white text-black rounded-3xl p-5 relative">
+                  <p className="font-extrabold text-lg">WhatsApp da rádio</p>
+                  <p className="text-3xl font-black mt-1">(77) 99157-1909</p>
+                  <p className="text-sm text-zinc-500 mt-2">Atendimento para pedidos, recados, anúncios e parcerias.</p>
+                  <a href={radioWhatsappUrl} target="_blank" rel="noopener" className="mt-4 flex items-center justify-center gap-2 bg-[#16a34a] text-white py-3.5 rounded-full font-extrabold">
+                    <MessageCircle size={20} />
+                    Abrir WhatsApp
+                  </a>
+                </div>
+              </div>
+            </section>
+
+            <section id="contatos" className="max-w-7xl mx-auto px-4 sm:px-6 pb-12 sm:pb-16">
+              <SectionHeader kicker="FALE COM A GENTE" title="Contatos" icon={<MessageCircle />} dark />
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <a href={radioWhatsappUrl} target="_blank" rel="noopener" className="bg-[#17171a] border border-white/10 rounded-3xl p-5 flex gap-4 items-center hover:border-[#e11d2e]/60">
+                  <span className="w-12 h-12 bg-green-600 rounded-2xl grid place-items-center shrink-0"><MessageCircle size={22} /></span>
+                  <span>
+                    <span className="font-bold block">WhatsApp</span>
+                    <span className="text-zinc-400 text-sm">(77) 99157-1909</span>
+                  </span>
+                </a>
+                <a href={settings.website} target="_blank" rel="noopener" className="bg-[#17171a] border border-white/10 rounded-3xl p-5 flex gap-4 items-center hover:border-[#e11d2e]/60">
+                  <span className="w-12 h-12 bg-white text-black rounded-2xl grid place-items-center shrink-0"><Globe size={22} /></span>
+                  <span className="min-w-0">
+                    <span className="font-bold block">Site oficial</span>
+                    <span className="text-zinc-400 text-sm [overflow-wrap:anywhere]">pindaifm.com.br</span>
+                  </span>
+                </a>
+                <a href={`https://instagram.com/${settings.instagram}`} target="_blank" rel="noopener" className="bg-[#17171a] border border-white/10 rounded-3xl p-5 flex gap-4 items-center hover:border-[#e11d2e]/60">
+                  <span className="w-12 h-12 bg-pink-600 rounded-2xl grid place-items-center shrink-0"><Instagram size={22} /></span>
+                  <span>
+                    <span className="font-bold block">Instagram</span>
+                    <span className="text-zinc-400 text-sm">@{settings.instagram}</span>
+                  </span>
+                </a>
+                <a href={`https://facebook.com/${encodeURIComponent(settings.facebook)}`} target="_blank" rel="noopener" className="bg-[#17171a] border border-white/10 rounded-3xl p-5 flex gap-4 items-center hover:border-[#e11d2e]/60">
+                  <span className="w-12 h-12 bg-blue-600 rounded-2xl grid place-items-center shrink-0"><Facebook size={22} /></span>
+                  <span>
+                    <span className="font-bold block">Facebook</span>
+                    <span className="text-zinc-400 text-sm">{settings.facebook}</span>
+                  </span>
+                </a>
+                <a href={`https://x.com/${settings.twitter}`} target="_blank" rel="noopener" className="bg-[#17171a] border border-white/10 rounded-3xl p-5 flex gap-4 items-center hover:border-[#e11d2e]/60">
+                  <span className="w-12 h-12 bg-white text-black rounded-2xl grid place-items-center shrink-0"><Twitter size={22} /></span>
+                  <span>
+                    <span className="font-bold block">Twitter / X</span>
+                    <span className="text-zinc-400 text-sm">@{settings.twitter}</span>
+                  </span>
+                </a>
+                <a href={`https://t.me/${settings.telegram}`} target="_blank" rel="noopener" className="bg-[#17171a] border border-white/10 rounded-3xl p-5 flex gap-4 items-center hover:border-[#e11d2e]/60">
+                  <span className="w-12 h-12 bg-sky-600 rounded-2xl grid place-items-center shrink-0"><Send size={22} /></span>
+                  <span>
+                    <span className="font-bold block">Telegram</span>
+                    <span className="text-zinc-400 text-sm">@{settings.telegram}</span>
+                  </span>
+                </a>
+                <a href={settings.youtube} target="_blank" rel="noopener" className="bg-[#17171a] border border-white/10 rounded-3xl p-5 flex gap-4 items-center hover:border-[#e11d2e]/60 sm:col-span-2 lg:col-span-1">
+                  <span className="w-12 h-12 bg-[#e11d2e] rounded-2xl grid place-items-center shrink-0"><Youtube size={22} /></span>
+                  <span>
+                    <span className="font-bold block">YouTube</span>
+                    <span className="text-zinc-400 text-sm">Canal da Rádio Pindaí FM</span>
+                  </span>
+                </a>
+              </div>
+            </section>
+          </main>
+
+          <footer className="bg-black text-white border-t border-white/10">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 grid sm:grid-cols-3 gap-8">
+              <div>
+                <p className="display text-3xl font-extrabold">
+                  RÁDIO PINDAÍ <span className="text-[#e11d2e]">FM</span>
+                </p>
+                <p className="text-zinc-400 text-sm mt-2 max-w-xs">A voz de Pindaí, no sertão da Bahia. Música, notícia e a participação de quem vive aqui.</p>
+              </div>
+              <div>
+                <p className="font-bold mb-3">Acompanhe</p>
+                <div className="space-y-2 text-sm">
+                  <a className="flex gap-2 items-center" href={radioWhatsappUrl} target="_blank" rel="noopener"><MessageCircle size={17} className="text-green-400" /> WhatsApp • (77) 99157-1909</a>
+                  <a className="flex gap-2 items-center" href={`https://instagram.com/${settings.instagram}`} target="_blank" rel="noopener"><Instagram size={17} className="text-pink-400" /> Instagram • @{settings.instagram}</a>
+                  <a className="flex gap-2 items-center" href={`https://facebook.com/${encodeURIComponent(settings.facebook)}`} target="_blank" rel="noopener"><Facebook size={17} className="text-blue-400" /> Facebook • {settings.facebook}</a>
+                  <a className="flex gap-2 items-center" href={settings.youtube} target="_blank" rel="noopener"><Youtube size={17} className="text-red-400" /> YouTube • Pindaí FM</a>
+                </div>
+              </div>
+              <div>
+                <p className="font-bold mb-3">{settings.conecta}</p>
+                <p className="text-zinc-400 text-sm">Pindaí, Bahia, Brasil. Feita com carinho para a nossa gente.</p>
+                <button type="button" onClick={openAdmin} className="mt-4 border border-white/30 px-4 py-2.5 rounded-full text-sm font-bold flex items-center gap-2 cursor-pointer">
+                  <Settings2 size={16} />
+                  Painel Admin
+                </button>
+              </div>
+            </div>
+            <div className="border-t border-white/10 py-4 text-center text-xs text-zinc-500">
+              © {new Date().getFullYear()} Rádio Pindaí FM • Pindaí — Bahia • pindaifm.com.br
+            </div>
+          </footer>
+
+          {activeVideo && (
+            <div className="fixed inset-0 overflow-y-auto bg-black/85 z-50 pt-[max(1rem,var(--safe-area-inset-top))] pb-6 px-4">
+              <div className="min-h-full flex items-center justify-center">
+                <div className="bg-white text-black w-full max-w-xl rounded-3xl p-5 sm:p-6 relative">
+                  <button type="button" onClick={() => setActiveVideo(null)} className="absolute right-4 top-4 bg-black text-white p-2 rounded-full cursor-pointer" aria-label="Fechar vídeo">
+                    <XIcon size={18} />
+                  </button>
+                  <span className="w-14 h-14 bg-[#e11d2e] text-white rounded-2xl grid place-items-center"><Video /></span>
+                  <h2 className="text-2xl font-extrabold leading-tight mt-4 pr-8 [overflow-wrap:anywhere]">{activeVideo.title}</h2>
+                  <p className="text-zinc-600 mt-2">{activeVideo.desc}</p>
+                  <a href={activeVideo.youtube} target="_blank" rel="noopener" className="mt-5 flex items-center justify-center gap-2 bg-[#e11d2e] text-white py-3.5 rounded-full font-extrabold">
+                    Assistir no YouTube <ExternalLink size={18} />
+                  </a>
+                  <p className="text-xs text-zinc-400 text-center mt-3">O vídeo abre no YouTube, em uma nova aba.</p>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(
+      <React.StrictMode>
+        <App />
+      </React.StrictMode>
+    );
+  </script>
+</body>
+</html>
